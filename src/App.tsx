@@ -180,9 +180,7 @@ export default function App() {
         selectedProductId={selectedProductId}
         onSelectProduct={(id) => {
           setSelectedProductId(id);
-          if (window.scrollY > 250) {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         }}
         selectedCategory={selectedCategory}
         onSelectCategory={(cat) => {
@@ -217,9 +215,7 @@ export default function App() {
                   allProducts={PRODUCTS}
                   onSelectProduct={(id) => {
                     setSelectedProductId(id);
-                    if (id && window.scrollY > 250) {
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }
+                    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
                   }}
                   onAddToCart={handleAddToCart}
                   onBuyNow={handleBuyNow}
@@ -255,9 +251,7 @@ export default function App() {
                       products={PRODUCTS.filter((p) => p.id !== selectedProduct.id)}
                       onSelectProduct={(id) => {
                         setSelectedProductId(id);
-                        if (window.scrollY > 250) {
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }
+                        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
                       }}
                       onAddToCart={handleAddToCart}
                     />
@@ -281,9 +275,7 @@ export default function App() {
                 selectedCategory={selectedCategory}
                 onSelectProduct={(id) => {
                   setSelectedProductId(id);
-                  if (window.scrollY > 250) {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }
+                  window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
                 }}
                 onAddToCart={handleAddToCart}
               />

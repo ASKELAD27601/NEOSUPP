@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import {
   Plus,
   Minus,
@@ -58,6 +58,12 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   const [addedToast, setAddedToast] = useState<boolean>(false);
 
   const activeThumbRef = useRef<HTMLButtonElement>(null);
+  const thumbStripRef = useRef<HTMLDivElement>(null);
+
+  // Ensure product view always starts cleanly at the very top of the page before paint
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [product.id]);
 
   // Sync state if product changes
   useEffect(() => {
@@ -66,11 +72,14 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     setQuantity(1);
     setShowNutrition(false);
     setInfoModalOpen(false);
-    activeThumbRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      inline: 'center',
-      block: 'nearest',
-    });
+
+    // Scroll only the horizontal thumbnail bar, never the vertical document viewport
+    const strip = thumbStripRef.current;
+    const thumb = activeThumbRef.current;
+    if (strip && thumb) {
+      const targetLeft = thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2;
+      strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
   }, [product.id]);
 
   const handleAddToCart = () => {
@@ -371,7 +380,10 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             </button>
 
             {/* Center: Scrollable Product Thumbnails */}
-            <div className="flex-1 flex items-center justify-start sm:justify-center gap-3 md:gap-4 overflow-x-auto no-scrollbar py-2 px-2">
+            <div
+              ref={thumbStripRef}
+              className="relative flex-1 flex items-center justify-start sm:justify-center gap-3 md:gap-4 overflow-x-auto no-scrollbar py-2 px-2"
+            >
               {allProducts.map((item) => {
                 const isActive = item.id === product.id;
                 return (

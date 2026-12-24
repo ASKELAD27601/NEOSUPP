@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Product } from '../types';
 import {
   ChevronLeft,
@@ -8,6 +8,7 @@ import {
   Layers,
   X,
   Plus,
+  MoveHorizontal,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import TextAnimation from './TextAnimation';
@@ -44,6 +45,17 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   const [viewMode, setViewMode] = useState<'grid' | 'bento'>('grid');
   const [heroIndex, setHeroIndex] = useState<number>(0);
   const [diagonalMode, setDiagonalMode] = useState<boolean>(false);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const scrollRafRef = useRef<number | null>(null);
+  const dragRef = useRef({
+    isDown: false,
+    startX: 0,
+    startScrollLeft: 0,
+    dragged: false,
+  });
 
   const filteredProducts = products.filter((p) => {
     if (selectedCategory !== 'all') {
@@ -63,9 +75,114 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     return true;
   });
 
+  const scrollToSlide = useCallback(
+    (index: number, behavior: ScrollBehavior = 'smooth') => {
+      const container = carouselRef.current;
+      const slide = slideRefs.current[index];
+      if (!container || !slide) return;
+      container.scrollTo({ left: slide.offsetLeft, behavior });
+    },
+    []
+  );
+
   useEffect(() => {
     setHeroIndex(0);
+    if (carouselRef.current) {
+      carouselRef.current.scrollTo({ left: 0, behavior: 'auto' });
+    }
   }, [selectedCategory, selectedBrand]);
+
+  useEffect(() => {
+    if (!diagonalMode && filteredProducts.length > 0) {
+      const id = requestAnimationFrame(() => {
+        scrollToSlide(Math.min(heroIndex, filteredProducts.length - 1), 'auto');
+      });
+      return () => cancelAnimationFrame(id);
+    }
+  }, [diagonalMode]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) cancelAnimationFrame(scrollRafRef.current);
+    };
+  }, []);
+
+  const handleCarouselScroll = useCallback(() => {
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const container = carouselRef.current;
+      if (!container || filteredProducts.length === 0 || container.clientWidth === 0) return;
+      const nextIdx = Math.max(
+        0,
+        Math.min(
+          filteredProducts.length - 1,
+          Math.round(container.scrollLeft / container.clientWidth)
+        )
+      );
+      setHeroIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+    });
+  }, [filteredProducts.length]);
+
+  const handlePointerDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const container = carouselRef.current;
+    if (!container) return;
+    dragRef.current = {
+      isDown: true,
+      startX: e.clientX,
+      startScrollLeft: container.scrollLeft,
+      dragged: false,
+    };
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!dragRef.current.isDown) return;
+    const container = carouselRef.current;
+    if (!container) return;
+    const delta = e.clientX - dragRef.current.startX;
+    if (Math.abs(delta) > 6) {
+      dragRef.current.dragged = true;
+    }
+    container.scrollLeft = dragRef.current.startScrollLeft - delta;
+  };
+
+  const handlePointerUp = () => {
+    if (!dragRef.current.isDown) return;
+    dragRef.current.isDown = false;
+    setIsDragging(false);
+    if (dragRef.current.dragged) {
+      const container = carouselRef.current;
+      if (container && filteredProducts.length > 0 && container.clientWidth > 0) {
+        const currentSlide = Math.round(
+          dragRef.current.startScrollLeft / container.clientWidth
+        );
+        const movedBy = container.scrollLeft - dragRef.current.startScrollLeft;
+        const threshold = Math.min(80, container.clientWidth * 0.14);
+        let nextIdx = currentSlide;
+        if (movedBy > threshold) {
+          nextIdx = Math.min(filteredProducts.length - 1, currentSlide + 1);
+        } else if (movedBy < -threshold) {
+          nextIdx = Math.max(0, currentSlide - 1);
+        }
+        setHeroIndex(nextIdx);
+        scrollToSlide(nextIdx, 'smooth');
+      }
+      setTimeout(() => {
+        dragRef.current.dragged = false;
+      }, 0);
+    }
+  };
+
+  const handleStep = (delta: number) => {
+    if (filteredProducts.length === 0) return;
+    const nextIdx = (heroIndex + delta + filteredProducts.length) % filteredProducts.length;
+    setHeroIndex(nextIdx);
+    if (!diagonalMode) {
+      scrollToSlide(nextIdx, 'smooth');
+    }
+  };
 
   const safeIndex =
     filteredProducts.length > 0 ? heroIndex % filteredProducts.length : 0;
@@ -198,11 +315,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 <button
                   type="button"
                   aria-label="Anterior producto"
-                  onClick={() =>
-                    setHeroIndex((prev) =>
-                      (prev - 1 + filteredProducts.length) % filteredProducts.length
-                    )
-                  }
+                  onClick={() => handleStep(-1)}
                   className="hidden sm:flex absolute left-4 md:left-7 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full items-center justify-center text-[#9CA3AF] hover:text-[#111111] hover:bg-[#F3F4F6] transition-all cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" strokeWidth={1.6} />
@@ -210,9 +323,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 <button
                   type="button"
                   aria-label="Siguiente producto"
-                  onClick={() =>
-                    setHeroIndex((prev) => (prev + 1) % filteredProducts.length)
-                  }
+                  onClick={() => handleStep(1)}
                   className="hidden sm:flex absolute right-4 md:right-7 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full items-center justify-center text-[#9CA3AF] hover:text-[#111111] hover:bg-[#F3F4F6] transition-all cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" strokeWidth={1.6} />
@@ -221,65 +332,135 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             )}
 
             {/* Main Showcase Content */}
-            <div className="relative z-10 flex-1 flex items-center justify-center w-full my-4">
+            <div className="relative z-10 flex-1 flex flex-col items-center justify-center w-full my-4">
               <AnimatePresence mode="wait">
                 {!diagonalMode ? (
-                  /* ---------- SINGLE SPOTLIGHT HERO ---------- */
+                  /* ---------- SINGLE-PRODUCT HORIZONTAL SWIPE STAGE ---------- */
                   <motion.div
-                    key={`spotlight-${spotlightProduct.id}`}
-                    initial={{ opacity: 0, y: 18, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -12, scale: 0.97 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-full flex flex-col items-center md:items-end md:pr-[10%] lg:pr-[14%]"
+                    key={`spotlight-carousel-${selectedCategory}-${selectedBrand}`}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full"
                   >
                     <div
-                      onClick={() => onSelectProduct(spotlightProduct.id)}
-                      className="relative flex flex-col items-center cursor-pointer group"
+                      ref={carouselRef}
+                      onScroll={handleCarouselScroll}
+                      onMouseDown={handlePointerDown}
+                      onMouseMove={handlePointerMove}
+                      onMouseUp={handlePointerUp}
+                      onMouseLeave={handlePointerUp}
+                      className={`relative flex items-center overflow-x-auto no-scrollbar overscroll-x-contain touch-pan-x select-none w-full ${
+                        isDragging
+                          ? 'cursor-grabbing snap-none'
+                          : 'cursor-grab snap-x snap-mandatory scroll-smooth'
+                      }`}
                     >
-                      <div className="relative w-[260px] h-[290px] sm:w-[330px] sm:h-[360px] md:w-[390px] md:h-[420px] flex items-center justify-center">
-                        {spotlightProduct.soldOut && (
-                          <span className="absolute top-4 right-4 z-20 bg-[#111111] text-white text-[11px] font-bold tracking-[0.2em] uppercase px-4 py-1.5 rounded-full">
-                            SOLD OUT
-                          </span>
-                        )}
-                        <img
-                          src={spotlightProduct.image}
-                          alt={spotlightProduct.name}
-                          className={`max-h-full max-w-full object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.03] ${
-                            spotlightProduct.soldOut ? 'grayscale opacity-65' : ''
-                          }`}
-                        />
-                      </div>
+                      {filteredProducts.map((prod, idx) => {
+                        const isActive = idx === safeIndex;
+                        return (
+                          <div
+                            key={prod.id}
+                            ref={(el) => {
+                              slideRefs.current[idx] = el;
+                            }}
+                            className="w-full shrink-0 snap-center snap-always flex flex-col items-center md:items-end md:pr-[10%] lg:pr-[14%] px-2"
+                          >
+                            <div
+                              onClick={() => {
+                                if (dragRef.current.dragged) return;
+                                onSelectProduct(prod.id);
+                              }}
+                              className="relative flex flex-col items-center cursor-pointer group"
+                            >
+                              <div className="relative w-[260px] h-[290px] sm:w-[330px] sm:h-[360px] md:w-[390px] md:h-[420px] flex items-center justify-center">
+                                {prod.soldOut && (
+                                  <span className="absolute top-4 right-4 z-20 bg-[#111111] text-white text-[11px] font-bold tracking-[0.2em] uppercase px-4 py-1.5 rounded-full">
+                                    SOLD OUT
+                                  </span>
+                                )}
+                                <img
+                                  src={prod.image}
+                                  alt={prod.name}
+                                  draggable={false}
+                                  className={`max-h-full max-w-full object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.03] ${
+                                    prod.soldOut ? 'grayscale opacity-65' : ''
+                                  }`}
+                                />
+                              </div>
 
-                      {/* Subtle floor contact shadow */}
-                      <div className="w-48 sm:w-64 h-6 rounded-full editorial-floor-oval -mt-4 mb-2" />
+                              {/* Subtle floor contact shadow */}
+                              <div className="w-48 sm:w-64 h-6 rounded-full editorial-floor-oval -mt-4 mb-2" />
 
-                      {/* Brand + Name + Blue Pill "More" button */}
-                      <div className="w-full max-w-[380px] flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 px-1">
-                        <div className="text-center sm:text-left">
-                          <span className="text-[11px] font-bold tracking-[0.18em] text-[#111111] uppercase block">
-                            {spotlightProduct.brand || 'NEOSUPP'}
-                          </span>
-                          <h1 className="text-sm sm:text-[15px] font-semibold text-[#111111] uppercase tracking-wide mt-0.5 leading-snug">
-                            <TextAnimation key={spotlightProduct.id} divideBy="word" delay={0.05}>
-                              {spotlightProduct.name}
-                            </TextAnimation>
-                          </h1>
-                        </div>
+                              {/* Brand + Name + Blue Pill "More" button */}
+                              <div className="w-full max-w-[380px] flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 px-1">
+                                <div className="text-center sm:text-left">
+                                  <span className="text-[11px] font-bold tracking-[0.18em] text-[#111111] uppercase block">
+                                    {prod.brand || 'NEOSUPP'}
+                                  </span>
+                                  {isActive ? (
+                                    <h1 className="text-sm sm:text-[15px] font-semibold text-[#111111] uppercase tracking-wide mt-0.5 leading-snug">
+                                      <TextAnimation key={prod.id} divideBy="word" delay={0.05}>
+                                        {prod.name}
+                                      </TextAnimation>
+                                    </h1>
+                                  ) : (
+                                    <span className="text-sm sm:text-[15px] font-semibold text-[#111111] uppercase tracking-wide mt-0.5 leading-snug block">
+                                      {prod.name}
+                                    </span>
+                                  )}
+                                </div>
 
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (dragRef.current.dragged) return;
+                                    onSelectProduct(prod.id);
+                                  }}
+                                  className="editorial-blue-pill px-8 py-2.5 text-xs font-semibold tracking-wide cursor-pointer self-center sm:self-auto shrink-0"
+                                >
+                                  More
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Minimal Swipe Indicator Cue */}
+                    {filteredProducts.length > 1 && (
+                      <div className="mt-7 flex items-center justify-center gap-3">
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelectProduct(spotlightProduct.id);
-                          }}
-                          className="editorial-blue-pill px-8 py-2.5 text-xs font-semibold tracking-wide cursor-pointer self-center sm:self-auto shrink-0"
+                          onClick={() => handleStep(-1)}
+                          aria-label="Deslizar al producto anterior"
+                          className="p-1.5 text-[#B5B9C0] hover:text-[#111111] transition-colors cursor-pointer"
                         >
-                          More
+                          <ChevronLeft className="w-3.5 h-3.5" strokeWidth={2} />
+                        </button>
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F8F9FA] border border-[#ECEEEF] text-[10px] font-semibold tracking-[0.18em] uppercase text-[#8E939C]">
+                          <motion.span
+                            animate={{ x: [-2, 2, -2] }}
+                            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                            className="inline-flex items-center text-[#111111]"
+                          >
+                            <MoveHorizontal className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          </motion.span>
+                          <span>Desliza</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleStep(1)}
+                          aria-label="Deslizar al siguiente producto"
+                          className="p-1.5 text-[#B5B9C0] hover:text-[#111111] transition-colors cursor-pointer"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
                         </button>
                       </div>
-                    </div>
+                    )}
                   </motion.div>
                 ) : (
                   /* ---------- DIAGONAL SPLIT COMPARISON CAROUSEL ---------- */
