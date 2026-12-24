@@ -112,12 +112,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                             <img
                               src={prod.image}
                               alt={prod.name}
-                              className="w-full h-full object-contain"
+                              className={`w-full h-full object-contain ${prod.soldOut ? 'grayscale opacity-55' : ''}`}
                             />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-sm font-bold text-[#111111] group-hover:text-[#3B82F6] transition-colors truncate uppercase">
-                              {prod.name}
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-bold text-[#111111] group-hover:text-[#3B82F6] transition-colors truncate uppercase">
+                                {prod.name}
+                              </span>
+                              {prod.soldOut && (
+                                <span className="text-[9px] font-bold tracking-wider uppercase bg-[#111111] text-white px-2 py-0.5 rounded-full shrink-0">
+                                  Sold Out
+                                </span>
+                              )}
                             </div>
                             <p className="text-xs text-[#8E939C] truncate">
                               {prod.subtitle}

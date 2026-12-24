@@ -35,6 +35,7 @@ export interface Product {
   rating: number;
   reviewsCount: number;
   badge?: string;
+  soldOut?: boolean;
   level?: 'PRINCIPIANTE' | 'INTERMEDIO' | 'AVANZADO' | 'HARDCORE';
   isHardcore?: boolean;
   warningBanner?: string;

@@ -11,14 +11,14 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'favicon.png'],
+        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'favicon.png', 'icon.svg'],
         manifest: {
           id: '/',
           name: 'NEOSUPP by Neo Nutrition',
           short_name: 'NEOSUPP',
           description: 'Suplementación Oficial NeoAthlete',
-          theme_color: '#121212',
-          background_color: '#121212',
+          theme_color: '#F7F7F6',
+          background_color: '#F7F7F6',
           display: 'standalone',
           start_url: '/',
           scope: '/',

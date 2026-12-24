@@ -1,5 +1,9 @@
-
-<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" fill="#000000" />
-  <polygon points="206,106 406,106 306,256 406,256 306,406 106,406 206,256 106,256" fill="#ffffff" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#F7F7F6"/>
+  <g fill="#111111">
+    <!-- Bold geometric N -->
+    <path d="M114 352V160h49l68 112V160h46v192h-49l-68-112v112h-46z"/>
+    <!-- Bold geometric + -->
+    <path d="M342 198h38v40h40v38h-40v40h-38v-40h-40v-38h40v-40z"/>
+  </g>
 </svg>

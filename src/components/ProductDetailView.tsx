@@ -142,6 +142,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       : ''
                   }`}
                 >
+                  {product.soldOut && (
+                    <span className="absolute top-6 right-6 z-30 bg-[#111111] text-white text-xs font-bold tracking-[0.22em] uppercase px-4 py-2 rounded-full">
+                      SOLD OUT
+                    </span>
+                  )}
                   <motion.img
                     key={activeProductImage}
                     initial={{ scale: 0.9, opacity: 0, y: 12 }}
@@ -153,6 +158,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       ${product.category === 'combo' && product.secondaryImage && !product.tertiaryImage ? 'w-1/2' : ''}
                       ${product.category === 'combo' && product.tertiaryImage ? 'w-[55%] z-30' : ''}
                       ${!product.secondaryImage && !product.tertiaryImage ? 'w-auto max-w-[85%]' : ''}
+                      ${product.soldOut ? 'grayscale opacity-60' : ''}
                       max-h-full object-contain editorial-tub-shadow
                     `}
                   />
@@ -309,14 +315,21 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 </div>
               </div>
 
-              {/* Signature Blue Pill "Add to cart" CTA */}
+              {/* Signature Blue Pill "Add to cart" CTA / SOLD OUT State */}
               <div className="flex flex-col sm:flex-row items-center gap-4 pt-3 w-full sm:w-auto">
                 <button
                   type="button"
+                  disabled={product.soldOut}
                   onClick={handleAddToCart}
-                  className="editorial-blue-pill w-full sm:w-auto px-12 py-4 text-sm font-medium tracking-wide cursor-pointer inline-flex items-center justify-center gap-2 min-w-[200px]"
+                  className={`w-full sm:w-auto px-12 py-4 text-sm font-medium tracking-wide inline-flex items-center justify-center gap-2 min-w-[200px] rounded-full ${
+                    product.soldOut
+                      ? 'bg-[#E5E7EB] text-[#6B7280] uppercase tracking-[0.16em] cursor-not-allowed'
+                      : 'editorial-blue-pill cursor-pointer'
+                  }`}
                 >
-                  {addedToast ? (
+                  {product.soldOut ? (
+                    <span>Sold Out</span>
+                  ) : addedToast ? (
                     <>
                       <Check className="w-4 h-4" strokeWidth={2.5} />
                       <span>Added to cart</span>
@@ -326,13 +339,15 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleBuyNow}
-                  className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6B7280] hover:text-[#111111] border-b border-transparent hover:border-[#111111] pb-0.5 transition-all cursor-pointer"
-                >
-                  Comprar ahora
-                </button>
+                {!product.soldOut && (
+                  <button
+                    type="button"
+                    onClick={handleBuyNow}
+                    className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6B7280] hover:text-[#111111] border-b border-transparent hover:border-[#111111] pb-0.5 transition-all cursor-pointer"
+                  >
+                    Comprar ahora
+                  </button>
+                )}
               </div>
             </motion.div>
           </div>
@@ -479,13 +494,19 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 </button>
                 <button
                   type="button"
+                  disabled={product.soldOut}
                   onClick={() => {
+                    if (product.soldOut) return;
                     handleAddToCart();
                     setInfoModalOpen(false);
                   }}
-                  className="editorial-blue-pill px-7 py-2.5 text-xs font-semibold cursor-pointer"
+                  className={`px-7 py-2.5 text-xs font-semibold rounded-full ${
+                    product.soldOut
+                      ? 'bg-[#E5E7EB] text-[#6B7280] uppercase tracking-wider cursor-not-allowed'
+                      : 'editorial-blue-pill cursor-pointer'
+                  }`}
                 >
-                  Add to cart
+                  {product.soldOut ? 'Sold Out' : 'Add to cart'}
                 </button>
               </div>
             </motion.div>

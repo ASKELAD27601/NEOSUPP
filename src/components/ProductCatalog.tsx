@@ -145,7 +145,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
         <div className="pt-2 flex flex-col sm:flex-row gap-2.5 border-t border-[#F0F1F3]">
           <button
+            disabled={p.soldOut}
             onClick={() => {
+              if (p.soldOut) return;
               onAddToCart(
                 p,
                 p.flavors?.[0] || 'UNFLAVORED',
@@ -153,10 +155,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 1
               );
             }}
-            className="flex-1 editorial-blue-pill font-semibold text-xs py-3 px-5 flex items-center justify-center gap-2 cursor-pointer"
+            className={`flex-1 font-semibold text-xs py-3 px-5 flex items-center justify-center gap-2 rounded-full ${
+              p.soldOut
+                ? 'bg-[#E5E7EB] text-[#6B7280] cursor-not-allowed uppercase tracking-wider'
+                : 'editorial-blue-pill cursor-pointer'
+            }`}
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Add to cart</span>
+            <span>{p.soldOut ? 'Sold Out' : 'Add to cart'}</span>
           </button>
           <button
             onClick={() => onSelectProduct(p.id)}
@@ -232,10 +238,17 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       className="relative flex flex-col items-center cursor-pointer group"
                     >
                       <div className="relative w-[260px] h-[290px] sm:w-[330px] sm:h-[360px] md:w-[390px] md:h-[420px] flex items-center justify-center">
+                        {spotlightProduct.soldOut && (
+                          <span className="absolute top-4 right-4 z-20 bg-[#111111] text-white text-[11px] font-bold tracking-[0.2em] uppercase px-4 py-1.5 rounded-full">
+                            SOLD OUT
+                          </span>
+                        )}
                         <img
                           src={spotlightProduct.image}
                           alt={spotlightProduct.name}
-                          className="max-h-full max-w-full object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.03]"
+                          className={`max-h-full max-w-full object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.03] ${
+                            spotlightProduct.soldOut ? 'grayscale opacity-65' : ''
+                          }`}
                         />
                       </div>
 
@@ -482,30 +495,38 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       {String(idx + 1).padStart(2, '0')}
                     </span>
 
-                    {/* Floating matte-black + quick add button */}
-                    <button
-                      type="button"
-                      aria-label={`Añadir rápido ${product.name}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onAddToCart(
-                          product,
-                          product.flavors?.[0] || 'UNFLAVORED',
-                          product.sizes?.[0] || 'STANDARD',
-                          1
-                        );
-                      }}
-                      className={`absolute top-4 right-4 z-10 w-9 h-9 editorial-black-fab flex items-center justify-center cursor-pointer transition-opacity duration-200 ${
-                        isHovered ? 'opacity-100' : 'opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
-                      }`}
-                    >
-                      <Plus className="w-4 h-4" strokeWidth={2.2} />
-                    </button>
+                    {/* Sold Out badge overlay OR Floating matte-black + quick add button */}
+                    {product.soldOut ? (
+                      <span className="absolute top-4 right-4 z-10 bg-[#111111] text-white text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full">
+                        SOLD OUT
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={`Añadir rápido ${product.name}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onAddToCart(
+                            product,
+                            product.flavors?.[0] || 'UNFLAVORED',
+                            product.sizes?.[0] || 'STANDARD',
+                            1
+                          );
+                        }}
+                        className={`absolute top-4 right-4 z-10 w-9 h-9 editorial-black-fab flex items-center justify-center cursor-pointer transition-opacity duration-200 ${
+                          isHovered ? 'opacity-100' : 'opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
+                        }`}
+                      >
+                        <Plus className="w-4 h-4" strokeWidth={2.2} />
+                      </button>
+                    )}
 
                     <img
                       src={product.image}
                       alt={product.name}
-                      className="max-h-56 w-auto object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:-translate-y-1"
+                      className={`max-h-56 w-auto object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:-translate-y-1 ${
+                        product.soldOut ? 'grayscale opacity-55' : ''
+                      }`}
                     />
                   </div>
 
@@ -518,7 +539,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8E939C]">
                         <span>{product.brand || product.series}</span>
                         {product.badge && (
-                          <span className="text-[#111111]">{product.badge}</span>
+                          <span className={product.soldOut ? 'text-[#DC2626] font-bold' : 'text-[#111111]'}>
+                            {product.badge}
+                          </span>
                         )}
                       </div>
                       <h3 className="font-display text-lg font-bold text-[#111111] uppercase leading-tight tracking-tight group-hover:text-[#3B82F6] transition-colors">

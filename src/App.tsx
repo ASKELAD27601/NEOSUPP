@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PRODUCTS, CLASS_TICKETS } from './data/products';
@@ -13,6 +13,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { SearchModal } from './components/SearchModal';
 import { Footer } from './components/Footer';
+import { LoadingScreen } from './components/LoadingScreen';
 
 export default function App() {
   // Navigation & Product Selection
@@ -31,6 +32,9 @@ export default function App() {
 
   // Toast Notification
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  // Minimalist logo loading splash (1.8s)
+  const [showSplash, setShowSplash] = useState<boolean>(true);
+  const handleSplashComplete = useCallback(() => setShowSplash(false), []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -39,6 +43,10 @@ export default function App() {
 
   // Cart operations
   const handleAddToCart = (product: Product, flavor: string, size: string, quantity: number) => {
+    if (product.soldOut) {
+      showToast(`${product.name} está agotado (SOLD OUT).`);
+      return;
+    }
     const itemPrice = product.sizePrices?.[size] ?? product.price;
     setCartItems((prev) => {
       const existingIndex = prev.findIndex(
@@ -65,6 +73,10 @@ export default function App() {
   };
 
   const handleBuyNow = (product: Product, flavor: string, size: string, quantity: number) => {
+    if (product.soldOut) {
+      showToast(`${product.name} está agotado (SOLD OUT).`);
+      return;
+    }
     handleAddToCart(product, flavor, size, quantity);
     setIsCartOpen(true);
   };
@@ -144,6 +156,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white text-[#111111] flex flex-col justify-between selection:bg-[#3B82F6] selection:text-white">
+      {showSplash && <LoadingScreen onComplete={handleSplashComplete} />}
       {/* Toast Notification Alert with Spring Animation */}
       <AnimatePresence>
         {toastMessage && (
