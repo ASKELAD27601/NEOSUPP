@@ -1,9 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#F7F7F6"/>
-  <g fill="#111111">
-    <!-- Bold geometric N -->
-    <path d="M114 352V160h49l68 112V160h46v192h-49l-68-112v112h-46z"/>
-    <!-- Bold geometric + -->
-    <path d="M342 198h38v40h40v38h-40v40h-38v-40h-40v-38h40v-40z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <style>
+    .bg { fill: #FFFFFF; }
+    .fg { fill: #000000; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #000000; }
+      .fg { fill: #FFFFFF; }
+    }
+  </style>
+  <rect class="bg" width="1024" height="1024"/>
+  <g class="fg" transform="translate(512 512) scale(1.58) translate(-511.5 -511.5)">
+    <path d="M251 338H328L457 550V338H536V685H458L329 474V685H251Z"/>
+    <path d="M635 435H699V509H772V573H699V646H635V573H561V509H635Z"/>
   </g>
 </svg>

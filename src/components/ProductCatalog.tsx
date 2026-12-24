@@ -39,7 +39,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   onSelectProduct,
   onAddToCart,
 }) => {
-  const [selectedBrand, setSelectedBrand] = useState<string>('all');
+  const [selectedBrand, setSelectedBrand] = useState<string>('DRAGON PHARMA');
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'bento'>('grid');
   const [heroIndex, setHeroIndex] = useState<number>(0);
@@ -488,7 +488,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   {/* Image Stage */}
                   <div
                     onClick={() => onSelectProduct(product.id)}
-                    className="relative aspect-[4/4.3] bg-[#F8F9FA] rounded-[24px] flex items-center justify-center p-8 overflow-hidden cursor-pointer transition-colors duration-300 group-hover:bg-[#F1F3F5]"
+                    className="relative aspect-[4/4.3] bg-transparent rounded-[24px] flex items-center justify-center p-8 overflow-hidden cursor-pointer transition-colors duration-300"
                   >
                     {/* Subtle index number */}
                     <span className="absolute top-4 left-5 text-[10px] font-medium text-[#B5B9C0] tabular-nums">
