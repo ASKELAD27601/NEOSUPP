@@ -83,9 +83,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/30"
           />
 
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-6">
@@ -93,8 +93,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="w-screen max-w-md bg-white text-[#111111] flex flex-col justify-between shadow-[-20px_0_60px_rgba(0,0,0,0.12)] relative"
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="w-screen max-w-md bg-white text-[#111111] flex flex-col justify-between shadow-[-20px_0_60px_rgba(0,0,0,0.12)] relative will-change-transform"
             >
               {/* Top Bar */}
               <div className="border-b border-[#EFEFEF] px-6 py-5 flex items-center justify-between">

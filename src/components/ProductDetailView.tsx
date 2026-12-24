@@ -158,9 +158,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   )}
                   <motion.img
                     key={activeProductImage}
-                    initial={{ scale: 0.9, opacity: 0, y: 12 }}
+                    initial={{ scale: 0.96, opacity: 0, y: 8 }}
                     animate={{ scale: 1, opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
                     src={activeProductImage}
                     alt={`${product.name} - ${selectedSize || selectedFlavor}`}
                     className={`
@@ -168,32 +168,32 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       ${product.category === 'combo' && product.tertiaryImage ? 'w-[55%] z-30' : ''}
                       ${!product.secondaryImage && !product.tertiaryImage ? 'w-auto max-w-[85%]' : ''}
                       ${product.soldOut ? 'grayscale opacity-60' : ''}
-                      max-h-full object-contain editorial-tub-shadow
+                      max-h-full object-contain editorial-tub-shadow will-change-transform
                     `}
                   />
                   {product.category === 'combo' && product.secondaryImage && (
                     <motion.img
                       key={product.secondaryImage}
-                      initial={{ scale: 0.88, opacity: 0 }}
+                      initial={{ scale: 0.95, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.26, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
                       src={product.secondaryImage}
                       alt="Extra product"
                       className={`
                         ${product.category === 'combo' && product.tertiaryImage ? 'w-[35%] -ml-12 z-20 scale-95' : 'w-1/2'}
-                        max-h-full object-contain editorial-tub-shadow
+                        max-h-full object-contain editorial-tub-shadow will-change-transform
                       `}
                     />
                   )}
                   {product.category === 'combo' && product.tertiaryImage && (
                     <motion.img
                       key={product.tertiaryImage}
-                      initial={{ scale: 0.85, opacity: 0 }}
+                      initial={{ scale: 0.94, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.26, delay: 0.07, ease: [0.22, 1, 0.36, 1] }}
                       src={product.tertiaryImage}
                       alt="Third product"
-                      className="w-[28%] -ml-10 z-10 scale-75 max-h-full object-contain editorial-tub-shadow"
+                      className="w-[28%] -ml-10 z-10 scale-75 max-h-full object-contain editorial-tub-shadow will-change-transform"
                     />
                   )}
                 </div>
@@ -213,9 +213,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
             {/* RIGHT: Clean Editorial Info, Inline Weight Selector, Price & Blue Pill Add to Cart */}
             <motion.div
-              initial={{ opacity: 0, x: 18 }}
+              initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left space-y-6 lg:pl-4"
             >
               {/* Brand / Series */}
@@ -366,7 +366,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             BOTTOM HORIZONTAL THUMBNAIL NAVIGATION BAR
             (Left filter icon, center muted thumbs w/ active color, right counter)
            ================================================================ */}
-        <div className="relative z-20 w-full border-t border-[#F3F4F6] bg-white/95 backdrop-blur-sm">
+        <div className="relative z-20 w-full border-t border-[#F3F4F6] bg-white">
           <div className="max-w-[1440px] mx-auto px-5 md:px-10 h-20 flex items-center justify-between gap-4">
             {/* Left: Catalog / Filter button */}
             <button
@@ -394,7 +394,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                     onClick={() => onSelectProduct(item.id)}
                     aria-label={item.name}
                     title={item.name}
-                    className={`relative shrink-0 flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                    className={`relative shrink-0 flex items-center justify-center transition-[transform,opacity] duration-200 cursor-pointer ${
                       isActive
                         ? 'w-12 h-14 scale-110 opacity-100 grayscale-0'
                         : 'w-9 h-11 opacity-40 grayscale hover:opacity-85 hover:grayscale-0'
@@ -431,15 +431,16 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
               onClick={() => setInfoModalOpen(false)}
-              className="fixed inset-0 bg-black/35 backdrop-blur-[3px]"
+              className="fixed inset-0 bg-black/35"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white rounded-[28px] p-7 sm:p-8 shadow-[0_30px_70px_rgba(0,0,0,0.22)] space-y-6"
+              exit={{ opacity: 0, scale: 0.97, y: 8 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white rounded-[28px] p-7 sm:p-8 shadow-[0_30px_70px_rgba(0,0,0,0.22)] space-y-6 will-change-transform"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>

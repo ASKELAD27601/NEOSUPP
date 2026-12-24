@@ -76,7 +76,7 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="space-y-2 text-[#6B7280]">
               <li>
                 <button onClick={onOpenAthletes} className="hover:text-[#111111] transition-colors cursor-pointer">
-                  Atletas Neo
+                  Promociones del Mes
                 </button>
               </li>
               <li>

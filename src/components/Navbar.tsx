@@ -121,7 +121,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 activeTab === 'athletes' ? 'text-[#111111]' : 'hover:text-[#111111]'
               }`}
             >
-              Athletes
+              Promos
             </button>
             <button
               type="button"
@@ -194,23 +194,23 @@ export const Navbar: React.FC<NavbarProps> = ({
       <AnimatePresence>
         {drawerOpen && (
           <div className="fixed inset-0 z-50 flex">
-            {/* Soft translucent backdrop */}
+            {/* Crisp translucent backdrop (no expensive full-screen blur during slide) */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.18 }}
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/30"
             />
 
             {/* Floating matte-black panel matching reference */}
             <motion.aside
-              initial={{ x: '-100%', opacity: 0.6 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: '-100%', opacity: 0.6 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-[300px] sm:w-[340px] max-w-[88vw] h-full sm:h-[calc(100vh-48px)] sm:my-6 sm:ml-6 bg-[#111111] text-white flex flex-col justify-between p-8 sm:p-10 shadow-[0_30px_60px_rgba(0,0,0,0.28)] overflow-y-auto no-scrollbar"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-[300px] sm:w-[340px] max-w-[88vw] h-full sm:h-[calc(100vh-48px)] sm:my-6 sm:ml-6 bg-[#111111] text-white flex flex-col justify-between p-8 sm:p-10 shadow-[0_30px_60px_rgba(0,0,0,0.28)] overflow-y-auto no-scrollbar will-change-transform"
             >
               {/* Top: Brand + Close */}
               <div className="flex items-center justify-between">
@@ -320,7 +320,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       : 'text-white/65 hover:text-white'
                   }`}
                 >
-                  NEWS &amp; TEAM
+                  PROMOCIONES
                 </button>
 
                 <button

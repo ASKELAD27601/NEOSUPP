@@ -7,7 +7,7 @@ import { Navbar } from './components/Navbar';
 import { ProductDetailView } from './components/ProductDetailView';
 import { ProductCatalog } from './components/ProductCatalog';
 import { ClassTicketsSection } from './components/ClassTicketsSection';
-import { AthletesSection } from './components/AthletesSection';
+import { PromotionsSection } from './components/PromotionsSection';
 import { AboutSection } from './components/AboutSection';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
@@ -197,17 +197,17 @@ export default function App() {
         onOpenSearch={() => setIsSearchOpen(true)}
       />
 
-      {/* Main Viewport Routing with Smooth Tab & Detail Transitions */}
+      {/* Main Viewport Routing with Smooth, Fast GPU Transitions */}
       <main className="flex-1">
         <AnimatePresence mode="wait">
-          {/* PRODUCT DETAIL VIEW: Spotlight Zoom & Aperture Entrance (No scroll appearance) */}
+          {/* PRODUCT DETAIL VIEW */}
           {activeTab === 'shop' && selectedProduct && (
             <motion.div
               key={`product-detail-${selectedProduct.id}`}
-              initial={{ opacity: 0, scale: 0.94, y: 24 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: -20 }}
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             >
               <div>
                 <ProductDetailView
@@ -261,14 +261,14 @@ export default function App() {
             </motion.div>
           )}
 
-          {/* SHOP CATALOG GRID: Clean Fade & Staggered Reveal */}
+          {/* SHOP CATALOG GRID */}
           {activeTab === 'shop' && !selectedProduct && (
             <motion.div
               key={`catalog-${selectedCategory}`}
-              initial={{ opacity: 0, scale: 0.98, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98, y: -15 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             >
               <ProductCatalog
                 products={PRODUCTS}
@@ -286,10 +286,10 @@ export default function App() {
           {(activeTab === 'tickets' || activeTab === 'rules') && (
             <motion.div
               key="tickets-view"
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             >
               <ClassTicketsSection
                 onAddTicketToCart={handleAddTicketToCart}
@@ -298,18 +298,23 @@ export default function App() {
             </motion.div>
           )}
 
-          {/* ATHLETES ROSTER TAB */}
+          {/* MONTHLY PROMOTIONS & DISCOUNTS TAB */}
           {activeTab === 'athletes' && (
             <motion.div
-              key="athletes-view"
-              initial={{ opacity: 0, y: 14 }}
+              key="promotions-view"
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             >
-              <AthletesSection
+              <PromotionsSection
                 products={PRODUCTS}
-                onSelectProductByName={handleSelectProductByName}
+                onSelectProduct={(id) => {
+                  setSelectedProductId(id);
+                  setActiveTab('shop');
+                  window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                }}
+                onAddToCart={handleAddToCart}
               />
             </motion.div>
           )}
@@ -318,10 +323,10 @@ export default function App() {
           {activeTab === 'about' && (
             <motion.div
               key="about-view"
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             >
               <AboutSection
                 onGoToShop={() => {

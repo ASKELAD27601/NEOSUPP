@@ -1,6 +1,6 @@
 'use client'
 import React from "react";
-import { motion } from 'framer-motion'
+import { motion } from "motion/react";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -15,10 +15,11 @@ const container = (stagger: number, delay: number) => ({
 });
 
 const item = {
-  hidden: { y: "110%" },
+  hidden: { y: "105%", opacity: 0 },
   show: {
     y: "0%",
-    transition: { duration: 0.6, ease: EASE },
+    opacity: 1,
+    transition: { duration: 0.36, ease: EASE },
   },
 };
 
@@ -47,14 +48,13 @@ const TextAnimation: React.FC<TextAnimationProps> = ({
   const text = children as string;
   const parts =
     divideBy === "letter" ? text.split("") : text.split(" ");
-  const stagger = divideBy === "letter" ? 0.02 : 0.05;
+  const stagger = divideBy === "letter" ? 0.014 : 0.03;
 
   return (
     <motion.span
       variants={container(stagger, delay)}
       initial="hidden"
-      whileInView="show"
-      viewport={{ once: true }}
+      animate="show"
       style={{ display: "inline-block" }}
       className={className}
     >

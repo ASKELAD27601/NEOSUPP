@@ -3,16 +3,11 @@ import { Product } from '../types';
 import {
   ChevronLeft,
   ChevronRight,
-  ShoppingBag,
-  LayoutGrid,
-  Layers,
-  X,
   Plus,
   MoveHorizontal,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import TextAnimation from './TextAnimation';
-import ExpandableBentoGrid, { BentoItem } from './ExpandableBentoGrid';
 
 interface ProductCatalogProps {
   selectedCategory?: string;
@@ -42,14 +37,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 }) => {
   const [selectedBrand, setSelectedBrand] = useState<string>('DRAGON PHARMA');
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'grid' | 'bento'>('grid');
   const [heroIndex, setHeroIndex] = useState<number>(0);
-  const [diagonalMode, setDiagonalMode] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [snapSuspended, setSnapSuspended] = useState<boolean>(false);
 
   const carouselRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const scrollRafRef = useRef<number | null>(null);
+  const snapTimerRef = useRef<number | null>(null);
   const dragRef = useRef({
     isDown: false,
     startX: 0,
@@ -80,6 +75,13 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
       const container = carouselRef.current;
       const slide = slideRefs.current[index];
       if (!container || !slide) return;
+      if (behavior === 'smooth') {
+        if (snapTimerRef.current !== null) window.clearTimeout(snapTimerRef.current);
+        setSnapSuspended(true);
+        snapTimerRef.current = window.setTimeout(() => {
+          setSnapSuspended(false);
+        }, 380);
+      }
       container.scrollTo({ left: slide.offsetLeft, behavior });
     },
     []
@@ -93,17 +95,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   }, [selectedCategory, selectedBrand]);
 
   useEffect(() => {
-    if (!diagonalMode && filteredProducts.length > 0) {
-      const id = requestAnimationFrame(() => {
-        scrollToSlide(Math.min(heroIndex, filteredProducts.length - 1), 'auto');
-      });
-      return () => cancelAnimationFrame(id);
-    }
-  }, [diagonalMode]);
-
-  useEffect(() => {
     return () => {
       if (scrollRafRef.current !== null) cancelAnimationFrame(scrollRafRef.current);
+      if (snapTimerRef.current !== null) window.clearTimeout(snapTimerRef.current);
     };
   }, []);
 
@@ -179,123 +173,21 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     if (filteredProducts.length === 0) return;
     const nextIdx = (heroIndex + delta + filteredProducts.length) % filteredProducts.length;
     setHeroIndex(nextIdx);
-    if (!diagonalMode) {
-      scrollToSlide(nextIdx, 'smooth');
-    }
+    scrollToSlide(nextIdx, 'smooth');
   };
 
   const safeIndex =
     filteredProducts.length > 0 ? heroIndex % filteredProducts.length : 0;
   const spotlightProduct = filteredProducts[safeIndex];
-
-  const getSliceProducts = () => {
-    if (filteredProducts.length === 0) return [];
-    if (filteredProducts.length === 1) return [filteredProducts[0]];
-    if (filteredProducts.length === 2) {
-      return [filteredProducts[(safeIndex + 1) % 2], filteredProducts[safeIndex]];
-    }
-    const len = filteredProducts.length;
-    return [
-      filteredProducts[(safeIndex + len - 2) % len],
-      filteredProducts[(safeIndex + len - 1) % len],
-      filteredProducts[safeIndex],
-    ];
-  };
-
-  const sliceProducts = getSliceProducts();
   const watermarkText = CATEGORY_WATERMARK[selectedCategory] || 'NEW';
 
   const formatPrice = (p: Product) =>
     p.currency === 'Bs.' ? `${p.price} ${p.currency}` : `${p.currency}${p.price.toFixed(2)}`;
 
-  const bentoItems: BentoItem[] = filteredProducts.map((p) => ({
-    id: p.id,
-    title: p.name,
-    subtitle: p.subtitle,
-    description: `${p.specs[0]?.label || 'Dosis'}: ${p.specs[0]?.value || ''} · ${p.brand || 'NEOSUPP'}`,
-    image: p.image,
-    actionText: 'More',
-    onAction: () => onSelectProduct(p.id),
-    content: (
-      <div className="space-y-4 text-xs text-[#111111]">
-        <div className="flex items-center justify-between bg-[#F8F9FA] p-4 rounded-2xl border border-[#ECEEEF]">
-          <div>
-            <span className="text-[10px] text-[#8E939C] uppercase tracking-[0.14em] block">
-              Precio oficial
-            </span>
-            <span className="text-xl font-bold text-[#111111] leading-none mt-1 block tabular-nums">
-              {formatPrice(p)}
-            </span>
-          </div>
-          {p.badge && (
-            <span className="bg-[#111111] text-white font-semibold text-[10px] px-3 py-1 rounded-full uppercase tracking-wider">
-              {p.badge}
-            </span>
-          )}
-        </div>
-
-        <p className="text-[#525866] leading-relaxed text-[13px]">{p.description}</p>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          {p.specs.slice(0, 4).map((spec, sIdx) => (
-            <div key={sIdx} className="bg-[#F8F9FA] border border-[#ECEEEF] p-3 rounded-xl">
-              <span className="text-[10px] text-[#8E939C] uppercase tracking-wider block truncate">
-                {spec.label}
-              </span>
-              <span className="text-[#111111] font-bold block truncate mt-0.5">{spec.value}</span>
-            </div>
-          ))}
-        </div>
-
-        {p.flavors && p.flavors.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {p.flavors.map((fl, fIdx) => (
-              <span
-                key={fIdx}
-                className="text-[11px] bg-white px-2.5 py-1 border border-[#E5E7EB] text-[#4B5563] rounded-full"
-              >
-                {fl}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="pt-2 flex flex-col sm:flex-row gap-2.5 border-t border-[#F0F1F3]">
-          <button
-            disabled={p.soldOut}
-            onClick={() => {
-              if (p.soldOut) return;
-              onAddToCart(
-                p,
-                p.flavors?.[0] || 'UNFLAVORED',
-                p.sizes?.[0] || 'STANDARD',
-                1
-              );
-            }}
-            className={`flex-1 font-semibold text-xs py-3 px-5 flex items-center justify-center gap-2 rounded-full ${
-              p.soldOut
-                ? 'bg-[#E5E7EB] text-[#6B7280] cursor-not-allowed uppercase tracking-wider'
-                : 'editorial-blue-pill cursor-pointer'
-            }`}
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{p.soldOut ? 'Sold Out' : 'Add to cart'}</span>
-          </button>
-          <button
-            onClick={() => onSelectProduct(p.id)}
-            className="px-5 py-3 rounded-full border border-[#D4D7DD] text-[#111111] font-semibold text-xs hover:border-[#111111] transition-colors cursor-pointer"
-          >
-            Ver ficha
-          </button>
-        </div>
-      </div>
-    ),
-  }));
-
   return (
     <div className="w-full bg-white text-[#111111]">
       {/* ================================================================
-          EDITORIAL HERO SPOTLIGHT / DIAGONAL SPLIT COMPARISON STAGE
+          EDITORIAL HERO SPOTLIGHT STAGE
           (Matches reference screens with giant vertical wordmark)
          ================================================================ */}
       {spotlightProduct && (
@@ -333,17 +225,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
             {/* Main Showcase Content */}
             <div className="relative z-10 flex-1 flex flex-col items-center justify-center w-full my-4">
-              <AnimatePresence mode="wait">
-                {!diagonalMode ? (
-                  /* ---------- SINGLE-PRODUCT HORIZONTAL SWIPE STAGE ---------- */
-                  <motion.div
-                    key={`spotlight-carousel-${selectedCategory}-${selectedBrand}`}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-full"
-                  >
+              {/* ---------- SINGLE-PRODUCT HORIZONTAL SWIPE STAGE ---------- */}
+              <motion.div
+                key={`spotlight-carousel-${selectedCategory}-${selectedBrand}`}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full"
+              >
                     <div
                       ref={carouselRef}
                       onScroll={handleCarouselScroll}
@@ -354,7 +243,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       className={`relative flex items-center overflow-x-auto no-scrollbar overscroll-x-contain touch-pan-x select-none w-full ${
                         isDragging
                           ? 'cursor-grabbing snap-none'
-                          : 'cursor-grab snap-x snap-mandatory scroll-smooth'
+                          : snapSuspended
+                          ? 'cursor-grab snap-none'
+                          : 'cursor-grab snap-x snap-mandatory'
                       }`}
                     >
                       {filteredProducts.map((prod, idx) => {
@@ -462,117 +353,6 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       </div>
                     )}
                   </motion.div>
-                ) : (
-                  /* ---------- DIAGONAL SPLIT COMPARISON CAROUSEL ---------- */
-                  <motion.div
-                    key={`diagonal-${safeIndex}`}
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-full grid grid-cols-1 md:grid-cols-3 gap-0 items-stretch min-h-[420px] md:min-h-[460px] md:pl-[12%]"
-                  >
-                    {sliceProducts.map((prod, idx) => {
-                      const isFeatured = idx === sliceProducts.length - 1;
-                      const clipClass =
-                        sliceProducts.length === 3
-                          ? idx === 0
-                            ? 'md:diagonal-slice-left'
-                            : idx === 1
-                            ? 'md:diagonal-slice-mid md:-ml-12'
-                            : 'md:diagonal-slice-right md:-ml-12'
-                          : sliceProducts.length === 2
-                          ? idx === 0
-                            ? 'md:diagonal-slice-left'
-                            : 'md:diagonal-slice-right md:-ml-8'
-                          : '';
-
-                      return (
-                        <div
-                          key={`${prod.id}-${idx}`}
-                          onClick={() => onSelectProduct(prod.id)}
-                          className={`relative flex flex-col justify-between items-center py-8 px-6 cursor-pointer group transition-colors duration-300 border-b md:border-b-0 border-[#F0F1F3] ${clipClass} ${
-                            isFeatured
-                              ? 'bg-white z-20'
-                              : 'bg-[#FAFAFB] hover:bg-white z-10'
-                          }`}
-                        >
-                          {/* Subtle diagonal crisp hairline separator */}
-                          {idx > 0 && (
-                            <div
-                              aria-hidden="true"
-                              className="hidden md:block absolute inset-y-0 left-0 w-px bg-[#E5E7EB] rotate-[14deg] origin-center pointer-events-none"
-                            />
-                          )}
-
-                          <div className="flex-1 flex items-center justify-center w-full py-2">
-                            <img
-                              src={prod.image}
-                              alt={prod.name}
-                              className={`object-contain transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                                isFeatured
-                                  ? 'h-56 sm:h-64 md:h-72 editorial-tub-shadow group-hover:scale-105'
-                                  : 'h-48 sm:h-52 md:h-60 opacity-85 grayscale-[18%] group-hover:opacity-100 group-hover:grayscale-0 group-hover:scale-105 editorial-tub-shadow'
-                              }`}
-                            />
-                          </div>
-
-                          <div className="w-full max-w-[260px] flex items-center justify-between gap-3 pt-4">
-                            <div className="min-w-0">
-                              <span className="text-[10px] font-bold tracking-[0.16em] uppercase text-[#111111] block truncate">
-                                {prod.brand || 'NEOSUPP'}
-                              </span>
-                              <span className="text-xs font-medium text-[#525866] uppercase truncate block">
-                                {prod.name}
-                              </span>
-                            </div>
-
-                            {isFeatured && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onSelectProduct(prod.id);
-                                }}
-                                className="editorial-blue-pill px-6 py-2 text-xs font-semibold cursor-pointer shrink-0"
-                              >
-                                More
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Bottom Stage Bar: Circular Toggle (Spotlight ↔ Diagonal Split) + Counter */}
-            <div className="relative z-20 flex items-center justify-between pt-4">
-              <div className="w-16 hidden sm:block" />
-
-              <button
-                type="button"
-                onClick={() => setDiagonalMode((prev) => !prev)}
-                aria-label={diagonalMode ? 'Vista destacada' : 'Vista diagonal comparativa'}
-                title={diagonalMode ? 'Cerrar comparación' : 'Ver división diagonal'}
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer ${
-                  diagonalMode
-                    ? 'bg-[#D4D7DD] text-[#111111] hover:bg-[#111111] hover:text-white'
-                    : 'border border-[#D4D7DD] text-[#9CA3AF] hover:border-[#111111] hover:text-[#111111]'
-                }`}
-              >
-                {diagonalMode ? (
-                  <X className="w-4 h-4" strokeWidth={2} />
-                ) : (
-                  <span className="w-2.5 h-2.5 rounded-full border border-current" />
-                )}
-              </button>
-
-              <div className="text-xs text-[#9CA3AF] font-medium tabular-nums tracking-[0.12em] w-16 text-right">
-                {safeIndex + 1} / {filteredProducts.length}
-              </div>
             </div>
           </div>
         </section>
@@ -612,54 +392,21 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             <span className="text-xs text-[#8E939C] tabular-nums">
               {filteredProducts.length} productos
             </span>
-
-            <div className="inline-flex items-center gap-1 bg-[#F3F4F6] p-1 rounded-full">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-white text-[#111111] shadow-sm'
-                    : 'text-[#6B7280] hover:text-[#111111]'
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>Grid</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('bento')}
-                className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  viewMode === 'bento'
-                    ? 'bg-white text-[#111111] shadow-sm'
-                    : 'text-[#6B7280] hover:text-[#111111]'
-                }`}
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span>Bento</span>
-              </button>
-            </div>
           </div>
         </div>
 
-        {viewMode === 'bento' ? (
-          <div className="py-2">
-            <ExpandableBentoGrid items={bentoItems} />
-          </div>
-        ) : (
-          /* Minimal Editorial Product Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12">
+        {/* Minimal Editorial Product Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12">
             {filteredProducts.map((product, idx) => {
               const isHovered = hoveredCard === product.id;
               return (
                 <motion.article
                   key={product.id}
-                  layout
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
-                    duration: 0.3,
-                    delay: Math.min(idx * 0.03, 0.24),
+                    duration: 0.22,
+                    delay: Math.min(idx * 0.015, 0.12),
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   onMouseEnter={() => setHoveredCard(product.id)}
@@ -758,8 +505,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 </motion.article>
               );
             })}
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );
