@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CartItem } from '../types';
-import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Tag, Ticket } from 'lucide-react';
+import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Tag, ShoppingBag } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface CartDrawerProps {
@@ -77,7 +77,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden font-mono">
+        <div className="fixed inset-0 z-50 overflow-hidden">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -85,7 +85,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/85 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"
           />
 
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-6">
@@ -93,44 +93,46 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="w-screen max-w-md bg-[#111111] border-l-4 border-black text-[#f4f4f0] flex flex-col justify-between shadow-[0_0_50px_rgba(0,0,0,0.9)] relative"
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="w-screen max-w-md bg-white text-[#111111] flex flex-col justify-between shadow-[-20px_0_60px_rgba(0,0,0,0.12)] relative"
             >
               {/* Top Bar */}
-              <div className="bg-[#181818] border-b-3 border-black p-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 bg-[#c3f400] border border-black animate-pulse"></span>
-                  <span className="text-xs uppercase tracking-widest text-white font-bold">
-                    [ TICKET RECEIPT // CART ]
+              <div className="border-b border-[#EFEFEF] px-6 py-5 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#111111]">
+                    Tu carrito
+                  </span>
+                  <span className="text-xs text-[#8E939C] tabular-nums">
+                    ({items.reduce((s, i) => s + i.quantity, 0)})
                   </span>
                 </div>
                 <button
                   onClick={onClose}
-                  className="p-1 bg-black text-white hover:text-[#c3f400] border border-[#333] transition-colors"
+                  aria-label="Cerrar carrito"
+                  className="p-2 -mr-2 text-[#8E939C] hover:text-[#111111] transition-colors cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" strokeWidth={1.8} />
                 </button>
               </div>
 
-              {/* Barcode Accent */}
-              <div className="h-5 w-full barcode-lime opacity-50 border-b-2 border-black"></div>
-
               {/* Cart Items List */}
-              <div className="flex-1 overflow-y-auto p-4 md:p-5 space-y-3">
+              <div className="flex-1 overflow-y-auto px-6 py-4 divide-y divide-[#F0F1F3]">
                 {items.length === 0 ? (
-                  <div className="text-center py-16 space-y-4">
-                    <Ticket className="w-12 h-12 text-[#444] mx-auto" />
-                    <p className="text-xl font-bold text-white uppercase">
-                      TU CARRO ESTÁ VACÍO
-                    </p>
-                    <p className="text-xs text-[#888]">
-                      Explora el catálogo o los pases de clase para agregar productos.
-                    </p>
+                  <div className="text-center py-20 space-y-5">
+                    <ShoppingBag className="w-10 h-10 text-[#D4D7DD] mx-auto" strokeWidth={1.4} />
+                    <div className="space-y-1.5">
+                      <p className="font-display text-xl font-bold text-[#111111] uppercase">
+                        Tu carrito está vacío
+                      </p>
+                      <p className="text-xs text-[#8E939C]">
+                        Explora el catálogo para agregar productos.
+                      </p>
+                    </div>
                     <button
                       onClick={onClose}
-                      className="mt-4 px-6 py-2.5 bg-[#c3f400] text-black text-xs uppercase font-bold border-2 border-black neo-shadow-white hover:bg-white transition-all neo-btn-press"
+                      className="editorial-blue-pill mt-2 px-8 py-3 text-xs font-semibold cursor-pointer"
                     >
-                      VER CATÁLOGO
+                      Ver catálogo
                     </button>
                   </div>
                 ) : (
@@ -139,66 +141,63 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <motion.div
                         key={`${item.product.id}-${item.flavor}-${item.size}-${index}`}
                         layout
-                        initial={{ opacity: 0, y: 12, scale: 0.96 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9, x: 25 }}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, x: 24 }}
                         transition={{ duration: 0.2 }}
-                        className="bg-[#181818] border-2 border-black p-3.5 relative group shadow-[3px_3px_0px_#000]"
+                        className="py-5"
                       >
-                        <div className="flex gap-3">
-                          <img
-                            src={item.product.image}
-                            alt={item.product.name}
-                            className="w-16 h-16 object-contain bg-black p-1 border-2 border-black"
-                          />
+                        <div className="flex gap-4">
+                          <div className="w-20 h-20 rounded-2xl bg-[#F8F9FA] flex items-center justify-center p-2 shrink-0">
+                            <img
+                              src={item.product.image}
+                              alt={item.product.name}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
 
-                          <div className="flex-1 space-y-1">
-                            <div className="flex justify-between items-start">
-                              <h4 className="text-sm font-bold text-white uppercase leading-tight">
+                          <div className="flex-1 min-w-0 space-y-1.5">
+                            <div className="flex justify-between items-start gap-2">
+                              <h4 className="font-display text-sm font-bold text-[#111111] uppercase leading-snug">
                                 {item.product.name}
                               </h4>
                               <button
                                 onClick={() => onRemoveItem(index)}
-                                className="text-[#888] hover:text-[#ff4757] transition-colors p-1"
+                                aria-label="Eliminar artículo"
+                                className="text-[#B5B9C0] hover:text-[#EF4444] transition-colors p-0.5 cursor-pointer shrink-0"
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Trash2 className="w-4 h-4" strokeWidth={1.6} />
                               </button>
                             </div>
 
-                            <div className="flex flex-wrap gap-1.5 text-[10px] text-[#aaa]">
-                              {item.flavor !== 'DEFAULT' && (
-                                <span className="bg-black px-1.5 py-0.5 border border-[#333] text-[#c3f400]">
-                                  {item.flavor}
-                                </span>
-                              )}
-                              {item.size !== 'STANDARD' && (
-                                <span className="bg-black px-1.5 py-0.5 border border-[#333]">
-                                  {item.size}
-                                </span>
-                              )}
+                            <div className="flex flex-wrap gap-2 text-[11px] text-[#8E939C]">
+                              {item.flavor !== 'DEFAULT' && <span>{item.flavor}</span>}
+                              {item.flavor !== 'DEFAULT' && item.size !== 'STANDARD' && <span>·</span>}
+                              {item.size !== 'STANDARD' && <span>{item.size}</span>}
                             </div>
 
                             <div className="flex justify-between items-center pt-2">
-                              {/* Quantity Counter */}
-                              <div className="flex items-center border border-black bg-black">
+                              <div className="flex items-center gap-2.5 border border-[#E5E7EB] rounded-full px-2 py-1">
                                 <button
                                   onClick={() => onUpdateQuantity(index, item.quantity - 1)}
-                                  className="px-2 py-0.5 text-xs text-[#888] hover:text-white"
+                                  aria-label="Restar"
+                                  className="text-[#6B7280] hover:text-[#111111] cursor-pointer px-1"
                                 >
                                   <Minus className="w-3 h-3" />
                                 </button>
-                                <span className="px-2 text-xs text-white font-bold">
+                                <span className="text-xs font-semibold text-[#111111] min-w-[14px] text-center tabular-nums">
                                   {item.quantity}
                                 </span>
                                 <button
                                   onClick={() => onUpdateQuantity(index, item.quantity + 1)}
-                                  className="px-2 py-0.5 text-xs text-[#888] hover:text-white"
+                                  aria-label="Sumar"
+                                  className="text-[#6B7280] hover:text-[#111111] cursor-pointer px-1"
                                 >
                                   <Plus className="w-3 h-3" />
                                 </button>
                               </div>
 
-                              <span className="text-base font-bold text-white">
+                              <span className="text-sm font-bold text-[#111111] tabular-nums">
                                 {item.product.currency === 'Bs.'
                                   ? `${item.price * item.quantity} Bs.`
                                   : `${item.product.currency}${(item.price * item.quantity).toFixed(2)}`}
@@ -214,69 +213,75 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
               {/* Bottom Summary & Checkout */}
               {items.length > 0 && (
-                <div className="bg-[#141414] border-t-3 border-black p-4 md:p-5 space-y-3">
+                <div className="bg-[#F8F9FA] border-t border-[#EFEFEF] p-6 space-y-5">
                   {/* Promo Code Input */}
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     {appliedPromo ? (
-                      <div className="flex items-center justify-between bg-[#c3f400] text-black border-2 border-black px-3 py-1.5 text-xs font-bold shadow-[2px_2px_0px_#000]">
+                      <div className="flex items-center justify-between bg-[#111111] text-white rounded-full px-4 py-2 text-xs font-medium">
                         <div className="flex items-center gap-2">
-                          <Tag className="w-4 h-4" />
-                          <span>CÓDIGO {appliedPromo} (-{discountInfo?.type === 'percent' ? discountInfo.value + '%' : discountInfo?.value + ' Bs./item'})</span>
+                          <Tag className="w-3.5 h-3.5 text-[#3B82F6]" />
+                          <span>
+                            {appliedPromo} (-
+                            {discountInfo?.type === 'percent'
+                              ? discountInfo.value + '%'
+                              : discountInfo?.value + ' Bs./item'}
+                            )
+                          </span>
                         </div>
                         <button
                           onClick={handleRemovePromo}
-                          className="text-xs text-[#ff4757] hover:underline uppercase font-bold"
+                          className="text-[11px] text-white/70 hover:text-white underline cursor-pointer"
                         >
-                          ELIMINAR
+                          Quitar
                         </button>
                       </div>
                     ) : (
                       <div className="flex gap-2">
                         <input
                           type="text"
-                          placeholder="CÓDIGO (EJ: NEONUTRICION20)"
+                          placeholder="Código promocional"
                           value={promoCodeInput}
                           onChange={(e) => setPromoCodeInput(e.target.value)}
-                          className="flex-1 bg-black border-2 border-black px-3 py-2 text-xs text-white uppercase font-bold focus:outline-none focus:border-[#c3f400]"
+                          className="flex-1 bg-white border border-[#E5E7EB] rounded-full px-4 py-2.5 text-xs text-[#111111] uppercase placeholder:normal-case placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#111111] transition-colors"
                         />
                         <button
                           onClick={handleApplyPromo}
-                          className="px-4 py-2 bg-[#c3f400] text-black border-2 border-black text-xs font-bold hover:bg-white transition-all neo-btn-press"
+                          className="px-5 py-2.5 rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-[#3B82F6] transition-colors cursor-pointer shrink-0"
                         >
-                          APLICAR
+                          Aplicar
                         </button>
                       </div>
                     )}
                     {promoError && (
-                      <p className="text-[10px] text-[#ff4757] font-bold">{promoError}</p>
+                      <p className="text-[11px] text-[#EF4444] pl-3">{promoError}</p>
                     )}
                   </div>
 
                   {/* Cost Calculations */}
-                  <div className="space-y-1 text-xs text-[#aaa] border-t border-[#262626] pt-2">
+                  <div className="space-y-2 text-xs text-[#6B7280]">
                     <div className="flex justify-between">
-                      <span>SUBTOTAL</span>
-                      <span className="text-white font-bold">{formatPrice(rawSubtotal)}</span>
+                      <span>Subtotal</span>
+                      <span className="text-[#111111] font-medium tabular-nums">
+                        {formatPrice(rawSubtotal)}
+                      </span>
                     </div>
                     {discountAmount > 0 && (
-                      <div className="flex justify-between text-[#c3f400] font-bold">
-                        <span>DESCUENTO PROMO</span>
-                        <span>-{formatPrice(discountAmount)}</span>
+                      <div className="flex justify-between text-[#3B82F6] font-medium">
+                        <span>Descuento promo</span>
+                        <span className="tabular-nums">-{formatPrice(discountAmount)}</span>
                       </div>
                     )}
                     <div className="flex justify-between">
-                      <span>ENVÍO EXPRESS</span>
-                      <span className="text-white font-bold">
-                        {shippingCost === 0 ? (
-                          <span className="text-[#c3f400]">GRATIS</span>
-                        ) : (
-                          formatPrice(shippingCost)
-                        )}
+                      <span>Envío express</span>
+                      <span className="text-[#111111] font-medium tabular-nums">
+                        {shippingCost === 0 ? 'Gratis' : formatPrice(shippingCost)}
                       </span>
                     </div>
-                    <div className="flex justify-between items-baseline pt-2 border-t-2 border-black text-white">
-                      <span className="text-xs uppercase font-bold text-[#888]">TOTAL ORDEN</span>
-                      <span className="text-2xl font-mono font-bold text-[#c3f400]">
+                    <div className="flex justify-between items-baseline pt-3 border-t border-[#E5E7EB] text-[#111111]">
+                      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B7280]">
+                        Total
+                      </span>
+                      <span className="font-display text-2xl font-bold tabular-nums">
                         {formatPrice(grandTotal)} {primaryCurrency === 'Bs.' ? 'BOB' : 'USD'}
                       </span>
                     </div>
@@ -285,15 +290,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   {/* Checkout CTA */}
                   <button
                     onClick={() => onProceedToCheckout(discountInfo, appliedPromo || '')}
-                    className="w-full bg-[#c3f400] text-black font-mono font-bold text-sm uppercase py-3.5 border-3 border-black neo-shadow-white hover:bg-white transition-all neo-btn-press flex items-center justify-center gap-2"
+                    className="editorial-blue-pill w-full font-semibold text-sm py-3.5 flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span>PROCEDER AL CHECKOUT</span>
-                    <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                    <span>Proceder al checkout</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
 
-                  <div className="flex items-center justify-center gap-1.5 text-[10px] text-[#888] font-bold">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#c3f400]" />
-                    <span>PAGO 100% ENCRIPTADO &amp; GARANTIZADO</span>
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#8E939C]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#111111]" />
+                    <span>Pedido protegido y verificado</span>
                   </div>
                 </div>
               )}

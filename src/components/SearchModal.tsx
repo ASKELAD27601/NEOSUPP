@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Product, ClassTicket } from '../types';
-import { Search, Ticket, ArrowRight } from 'lucide-react';
+import { Search, Ticket, ArrowRight, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface SearchModalProps {
@@ -48,55 +48,56 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto flex items-start justify-center pt-20 p-4 font-mono">
-          {/* Animated Backdrop */}
+        <div className="fixed inset-0 z-50 overflow-y-auto flex items-start justify-center pt-16 sm:pt-24 p-4">
+          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/90 backdrop-blur-md"
+            className="fixed inset-0 bg-black/35 backdrop-blur-[3px]"
             onClick={onClose}
           />
-          
+
           <motion.div
-            initial={{ opacity: 0, y: -24, scale: 0.97 }}
+            initial={{ opacity: 0, y: -16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -16, scale: 0.97 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-[#111111] border-3 border-black text-[#f4f4f0] w-full max-w-2xl neo-shadow-lime-lg overflow-hidden relative z-10"
+            exit={{ opacity: 0, y: -12, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-white text-[#111111] w-full max-w-2xl rounded-[28px] shadow-[0_30px_70px_rgba(0,0,0,0.18)] overflow-hidden relative z-10"
           >
             {/* Search Input Bar */}
-            <div className="p-4 border-b-3 border-black bg-[#181818] flex items-center gap-3">
-              <Search className="w-5 h-5 text-[#c3f400]" />
+            <div className="px-6 py-5 border-b border-[#EFEFEF] flex items-center gap-3">
+              <Search className="w-5 h-5 text-[#9CA3AF] shrink-0" strokeWidth={1.8} />
               <input
                 type="text"
                 autoFocus
-                placeholder="BUSCAR SUPLEMENTOS..."
+                placeholder="Buscar suplementos, marcas o pases..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="flex-1 bg-transparent text-white font-mono text-sm uppercase placeholder-[#777] font-bold focus:outline-none min-w-0"
+                className="flex-1 bg-transparent text-[#111111] text-sm font-medium placeholder-[#9CA3AF] focus:outline-none min-w-0"
               />
               <button
                 onClick={onClose}
-                className="text-xs bg-black text-[#c3f400] px-2 py-1 border border-[#333] font-bold hover:bg-[#c3f400] hover:text-black transition-colors shrink-0"
+                aria-label="Cerrar búsqueda"
+                className="p-1.5 rounded-full text-[#9CA3AF] hover:text-[#111111] hover:bg-[#F3F4F6] transition-colors cursor-pointer shrink-0"
               >
-                CERRAR [ESC]
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Results Container */}
-            <div className="max-h-96 overflow-y-auto p-4 space-y-4">
+            <div className="max-h-[420px] overflow-y-auto p-5 space-y-5">
               <div>
-                <span className="text-[10px] text-[#888] uppercase tracking-widest block mb-2 font-bold">
-                  PRODUCTOS DISPONIBLES ({filteredProducts.length})
+                <span className="text-[11px] text-[#8E939C] uppercase tracking-[0.16em] block mb-3 px-2 font-medium">
+                  Productos ({filteredProducts.length})
                 </span>
                 {filteredProducts.length === 0 && filteredTickets.length === 0 ? (
-                  <p className="text-xs text-[#888] py-4 text-center font-bold">
+                  <p className="text-sm text-[#8E939C] py-8 text-center">
                     No se encontraron resultados para "{query}"
                   </p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-1">
                     {filteredProducts.map((prod) => (
                       <button
                         key={prod.id}
@@ -104,34 +105,31 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           onSelectProduct(prod.id);
                           onClose();
                         }}
-                        className="w-full text-left p-3 bg-[#181818] border-2 border-black hover:border-[#c3f400] transition-all flex items-center justify-between group shadow-[2px_2px_0px_#000] hover:translate-x-1"
+                        className="w-full text-left p-3 rounded-2xl hover:bg-[#F8F9FA] transition-colors flex items-center justify-between gap-4 group cursor-pointer"
                       >
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={prod.image}
-                            alt={prod.name}
-                            className="w-10 h-10 object-contain bg-black p-1 border border-[#333]"
-                          />
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-bold text-white group-hover:text-[#c3f400] transition-colors">
-                                {prod.name}
-                              </span>
-                              <span className="text-[10px] bg-black px-1.5 py-0.5 text-[#888] border border-[#333]">
-                                {prod.category}
-                              </span>
+                        <div className="flex items-center gap-4 min-w-0">
+                          <div className="w-12 h-12 rounded-xl bg-[#F8F9FA] group-hover:bg-white p-1.5 flex items-center justify-center shrink-0">
+                            <img
+                              src={prod.image}
+                              alt={prod.name}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-[#111111] group-hover:text-[#3B82F6] transition-colors truncate uppercase">
+                              {prod.name}
                             </div>
-                            <p className="text-xs text-[#888]">
+                            <p className="text-xs text-[#8E939C] truncate">
                               {prod.subtitle}
                             </p>
                           </div>
                         </div>
 
-                        <div className="text-right">
-                          <span className="text-base font-bold text-white">
-                            ${prod.price.toFixed(2)}
-                          </span>
-                        </div>
+                        <span className="text-sm font-bold text-[#111111] tabular-nums shrink-0">
+                          {prod.currency === 'Bs.'
+                            ? `${prod.price} Bs.`
+                            : `${prod.currency}${prod.price.toFixed(2)}`}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -140,11 +138,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
               {/* Tickets Results */}
               {filteredTickets.length > 0 && (
-                <div className="border-t-2 border-black pt-3">
-                  <span className="text-[10px] text-[#00f0ff] uppercase tracking-widest block mb-2 font-bold">
-                    PASES DE CLASES SDC ({filteredTickets.length})
+                <div className="border-t border-[#EFEFEF] pt-4">
+                  <span className="text-[11px] text-[#8E939C] uppercase tracking-[0.16em] block mb-3 px-2 font-medium">
+                    Pases SDC ({filteredTickets.length})
                   </span>
-                  <div className="space-y-2">
+                  <div className="space-y-1">
                     {filteredTickets.map((tkt) => (
                       <button
                         key={tkt.id}
@@ -152,25 +150,25 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           onSelectTicket();
                           onClose();
                         }}
-                        className="w-full text-left p-3 bg-[#181818] border-2 border-black hover:border-[#00f0ff] transition-all flex items-center justify-between group shadow-[2px_2px_0px_#000] hover:translate-x-1"
+                        className="w-full text-left p-3 rounded-2xl hover:bg-[#F8F9FA] transition-colors flex items-center justify-between group cursor-pointer"
                       >
-                        <div className="flex items-center gap-2">
-                          <Ticket className="w-5 h-5 text-[#00f0ff]" />
+                        <div className="flex items-center gap-3">
+                          <Ticket className="w-5 h-5 text-[#3B82F6]" strokeWidth={1.6} />
                           <div>
-                            <span className="text-sm font-bold text-white group-hover:text-[#00f0ff] transition-colors">
-                              {tkt.title} ({tkt.classesCount} CLASES)
+                            <span className="text-sm font-bold text-[#111111] group-hover:text-[#3B82F6] transition-colors">
+                              {tkt.title} ({tkt.classesCount} clases)
                             </span>
-                            <p className="text-xs text-[#888]">
-                              Acceso instantáneo con QR Digital
+                            <p className="text-xs text-[#8E939C]">
+                              Acceso instantáneo con QR digital
                             </p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className="text-base font-bold text-[#c3f400]">
+                          <span className="text-sm font-bold text-[#111111] tabular-nums">
                             {tkt.price} {tkt.currency}
                           </span>
-                          <ArrowRight className="w-4 h-4 text-[#888] group-hover:text-white" />
+                          <ArrowRight className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#111111]" />
                         </div>
                       </button>
                     ))}

@@ -1,7 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Product } from '../types';
-import { ArrowUpRight, Star, ShoppingBag, Zap, ShieldCheck, Flame, Award, CheckCircle2, LayoutGrid, Layers, Sparkles, Maximize2 } from 'lucide-react';
-import { motion } from 'motion/react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ShoppingBag,
+  LayoutGrid,
+  Layers,
+  X,
+  Plus,
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import TextAnimation from './TextAnimation';
 import ExpandableBentoGrid, { BentoItem } from './ExpandableBentoGrid';
 
@@ -12,6 +20,19 @@ interface ProductCatalogProps {
   onAddToCart: (product: Product, flavor: string, size: string, quantity: number) => void;
 }
 
+const CATEGORY_WATERMARK: Record<string, string> = {
+  all: 'NEW',
+  creatinas: 'CREATINE',
+  proteinas: 'PROTEIN',
+  preentreno: 'PREWORK',
+  combos: 'COMBOS',
+  snacks: 'SNACKS',
+  salsas: 'SAUCES',
+  bienestar: 'WELLNESS',
+  quemadores: 'BURN',
+  diureticos: 'PURE',
+};
+
 export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   selectedCategory = 'all',
   products,
@@ -21,6 +42,8 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   const [selectedBrand, setSelectedBrand] = useState<string>('all');
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'bento'>('grid');
+  const [heroIndex, setHeroIndex] = useState<number>(0);
+  const [diagonalMode, setDiagonalMode] = useState<boolean>(false);
 
   const filteredProducts = products.filter((p) => {
     if (selectedCategory !== 'all') {
@@ -40,69 +63,87 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     return true;
   });
 
+  useEffect(() => {
+    setHeroIndex(0);
+  }, [selectedCategory, selectedBrand]);
+
+  const safeIndex =
+    filteredProducts.length > 0 ? heroIndex % filteredProducts.length : 0;
+  const spotlightProduct = filteredProducts[safeIndex];
+
+  const getSliceProducts = () => {
+    if (filteredProducts.length === 0) return [];
+    if (filteredProducts.length === 1) return [filteredProducts[0]];
+    if (filteredProducts.length === 2) {
+      return [filteredProducts[(safeIndex + 1) % 2], filteredProducts[safeIndex]];
+    }
+    const len = filteredProducts.length;
+    return [
+      filteredProducts[(safeIndex + len - 2) % len],
+      filteredProducts[(safeIndex + len - 1) % len],
+      filteredProducts[safeIndex],
+    ];
+  };
+
+  const sliceProducts = getSliceProducts();
+  const watermarkText = CATEGORY_WATERMARK[selectedCategory] || 'NEW';
+
+  const formatPrice = (p: Product) =>
+    p.currency === 'Bs.' ? `${p.price} ${p.currency}` : `${p.currency}${p.price.toFixed(2)}`;
+
   const bentoItems: BentoItem[] = filteredProducts.map((p) => ({
     id: p.id,
     title: p.name,
     subtitle: p.subtitle,
-    description: `${p.specs[0]?.label || 'Dosis'}: ${p.specs[0]?.value || ''} • ${p.brand || 'NEOSUPP'}`,
+    description: `${p.specs[0]?.label || 'Dosis'}: ${p.specs[0]?.value || ''} · ${p.brand || 'NEOSUPP'}`,
     image: p.image,
-    actionText: 'Ver Producto',
+    actionText: 'More',
     onAction: () => onSelectProduct(p.id),
     content: (
-      <div className="space-y-3.5 font-mono text-xs">
-        <div className="flex items-center justify-between bg-black/70 p-3 rounded-xl border border-[#333]">
+      <div className="space-y-4 text-xs text-[#111111]">
+        <div className="flex items-center justify-between bg-[#F8F9FA] p-4 rounded-2xl border border-[#ECEEEF]">
           <div>
-            <span className="text-[10px] text-[#888] font-bold block uppercase">PRECIO OFICIAL</span>
-            <span className="text-xl font-bold text-white leading-none">
-              {p.currency === 'Bs.' ? `${p.price} ${p.currency}` : `${p.currency}${p.price.toFixed(2)}`}
+            <span className="text-[10px] text-[#8E939C] uppercase tracking-[0.14em] block">
+              Precio oficial
+            </span>
+            <span className="text-xl font-bold text-[#111111] leading-none mt-1 block tabular-nums">
+              {formatPrice(p)}
             </span>
           </div>
           {p.badge && (
-            <span className="bg-[#c3f400] text-black font-bold text-[10px] px-2 py-1 uppercase rounded border border-black shadow-[1px_1px_0px_#000]">
+            <span className="bg-[#111111] text-white font-semibold text-[10px] px-3 py-1 rounded-full uppercase tracking-wider">
               {p.badge}
             </span>
           )}
         </div>
 
-        <div>
-          <span className="text-[10px] text-[#c3f400] font-bold uppercase tracking-wider block mb-1">
-            // DESCRIPCIÓN TÉCNICA:
-          </span>
-          <p className="text-[#a0a09a] leading-relaxed text-[12px] sm:text-[13px]">
-            {p.description}
-          </p>
-        </div>
+        <p className="text-[#525866] leading-relaxed text-[13px]">{p.description}</p>
 
-        <div>
-          <span className="text-[10px] text-[#c3f400] font-bold uppercase tracking-wider block mb-1.5">
-            // LAB DOSING & ESPECIFICACIONES:
-          </span>
-          <div className="grid grid-cols-2 gap-2">
-            {p.specs.slice(0, 4).map((spec, sIdx) => (
-              <div key={sIdx} className="bg-[#1f1f1f] border border-[#333] p-2 rounded-lg">
-                <span className="text-[9px] text-[#888] block uppercase truncate">{spec.label}</span>
-                <span className="text-white font-bold block truncate">{spec.value}</span>
-              </div>
-            ))}
-          </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          {p.specs.slice(0, 4).map((spec, sIdx) => (
+            <div key={sIdx} className="bg-[#F8F9FA] border border-[#ECEEEF] p-3 rounded-xl">
+              <span className="text-[10px] text-[#8E939C] uppercase tracking-wider block truncate">
+                {spec.label}
+              </span>
+              <span className="text-[#111111] font-bold block truncate mt-0.5">{spec.value}</span>
+            </div>
+          ))}
         </div>
 
         {p.flavors && p.flavors.length > 0 && (
-          <div>
-            <span className="text-[10px] text-[#888] font-bold uppercase tracking-wider block mb-1">
-              SABORES DISPONIBLES:
-            </span>
-            <div className="flex flex-wrap gap-1">
-              {p.flavors.map((fl, fIdx) => (
-                <span key={fIdx} className="text-[10px] bg-black px-2 py-0.5 border border-[#333] text-[#d4d4cc] rounded">
-                  {fl}
-                </span>
-              ))}
-            </div>
+          <div className="flex flex-wrap gap-1.5">
+            {p.flavors.map((fl, fIdx) => (
+              <span
+                key={fIdx}
+                className="text-[11px] bg-white px-2.5 py-1 border border-[#E5E7EB] text-[#4B5563] rounded-full"
+              >
+                {fl}
+              </span>
+            ))}
           </div>
         )}
 
-        <div className="pt-2 flex flex-col sm:flex-row gap-2 border-t border-[#262626]">
+        <div className="pt-2 flex flex-col sm:flex-row gap-2.5 border-t border-[#F0F1F3]">
           <button
             onClick={() => {
               onAddToCart(
@@ -112,16 +153,16 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 1
               );
             }}
-            className="flex-1 bg-[#c3f400] hover:bg-[#b0dc00] text-black font-mono font-bold text-xs uppercase py-2.5 px-3 rounded-xl border-2 border-black flex items-center justify-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_#000] transition-colors"
+            className="flex-1 editorial-blue-pill font-semibold text-xs py-3 px-5 flex items-center justify-center gap-2 cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Añadir al Carrito</span>
+            <span>Add to cart</span>
           </button>
           <button
             onClick={() => onSelectProduct(p.id)}
-            className="bg-black hover:bg-[#1a1a1a] text-white hover:text-[#c3f400] font-mono font-bold text-xs uppercase py-2.5 px-3 rounded-xl border border-[#444] hover:border-[#c3f400] flex items-center justify-center gap-1 cursor-pointer transition-colors"
+            className="px-5 py-3 rounded-full border border-[#D4D7DD] text-[#111111] font-semibold text-xs hover:border-[#111111] transition-colors cursor-pointer"
           >
-            <span>Ficha Completa →</span>
+            Ver ficha
           </button>
         </div>
       </div>
@@ -129,386 +170,393 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   }));
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-4 md:px-8 py-4 sm:py-8 space-y-5 sm:space-y-8 font-mono">
-      {/* Brand Filter Tabs */}
-      <div className="flex flex-nowrap items-center justify-start gap-2 sm:gap-3 pb-3 sm:pb-4 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          <span className="shrink-0 text-[10px] sm:text-xs text-[#888] font-bold uppercase mr-1 sm:mr-2 tracking-widest flex items-center gap-1 sm:gap-1.5"><Star className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> MARCAS:</span>
-          
-          <button
-            onClick={() => setSelectedBrand('DRAGON PHARMA')}
-            className={`shrink-0 font-mono text-[10px] sm:text-sm font-black px-3 py-1.5 sm:px-4 sm:py-2 uppercase transition-all flex items-center gap-1 sm:gap-1.5 border-2 ${
-              selectedBrand === 'DRAGON PHARMA' ? 'bg-[#ff4757] text-white border-black shadow-[3px_3px_0px_#ffffff] sm:shadow-[4px_4px_0px_#ffffff]' : 'bg-[#1a1a1a] text-[#aaa] border-[#333] hover:border-[#ff4757] hover:text-[#ff4757] hover:bg-black shadow-[2px_2px_0px_#000]'
-            }`}
-          >
-            <Flame className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${selectedBrand === 'DRAGON PHARMA' ? 'fill-current' : ''}`} /> DRAGON PHARMA
-          </button>
-
-          <button
-            onClick={() => setSelectedBrand('MYPROTEIN')}
-            className={`shrink-0 font-mono text-[10px] sm:text-sm font-black px-3 py-1.5 sm:px-4 sm:py-2 uppercase transition-all flex items-center gap-1 sm:gap-1.5 border-2 ${
-              selectedBrand === 'MYPROTEIN' ? 'bg-[#007eb3] text-white border-black shadow-[3px_3px_0px_#ffffff] sm:shadow-[4px_4px_0px_#ffffff]' : 'bg-[#1a1a1a] text-[#aaa] border-[#333] hover:border-[#007eb3] hover:text-[#007eb3] hover:bg-black shadow-[2px_2px_0px_#000]'
-            }`}
-          >
-            <ShieldCheck className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${selectedBrand === 'MYPROTEIN' ? 'fill-current' : ''}`} /> MYPROTEIN
-          </button>
-
-          <button
-            onClick={() => setSelectedBrand('all')}
-            className={`shrink-0 font-mono text-[10px] sm:text-[11px] font-bold px-2.5 py-1.5 sm:px-3 sm:py-1.5 uppercase transition-all border-2 ${
-              selectedBrand === 'all' ? 'bg-white text-black border-black shadow-[2px_2px_0px_#c3f400] sm:shadow-[3px_3px_0px_#c3f400]' : 'bg-[#1a1a1a] text-[#888] border-[#333] hover:bg-[#333] hover:text-white'
-            }`}
-          >
-            TODAS
-          </button>
-      </div>
-
-      {/* Neo-Brutalist Promo MR VEINZ Block */}
-      <div 
-        className="bg-[#1a0505] border-2 border-[#ff4757] p-4 md:p-6 shadow-[6px_6px_0px_#ff4757] relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-6 cursor-pointer hover:bg-[#250505] transition-colors group"
-        onClick={() => {
-          const mrVeinz = products.find(p => p.name === 'MR VEINZ');
-          if (mrVeinz) onSelectProduct(mrVeinz.id);
-        }}
-      >
-        <div className="absolute -right-8 -top-8 bg-[#ff4757] text-white font-black text-[10px] px-10 py-1 rotate-12 border-2 border-black uppercase tracking-widest z-0 hidden sm:block">
-          PROMO DEL MES // LIMITADA
-        </div>
-
-        <div className="space-y-3 z-10 w-full md:w-2/3">
-          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#ff4757] text-white font-bold text-[10px] uppercase border border-black shadow-[2px_2px_0px_#000000]">
-            <Flame className="w-3 h-3 fill-white" />
-            <span>PROMO DEL MES</span>
-          </div>
-          
-          <h1 className="text-3xl md:text-5xl font-mono font-black text-white uppercase tracking-tight leading-none">
-            <TextAnimation divideBy="word" delay={0.05}>MR VEINZ</TextAnimation>{' '}
-            <span className="text-transparent [-webkit-text-stroke:1px_#ff4757]">
-              <TextAnimation divideBy="word" delay={0.15}>PUMP FORMULA</TextAnimation>
-            </span>
-          </h1>
-          <p className="text-[#ff9999] text-xs max-w-lg font-mono">
-            La fórmula definitiva de óxido nítrico para bombeos extremos, vascularidad y entrega de nutrientes. 6g de L-Citrulina por servicio.
-          </p>
-        </div>
-        
-        <div className="z-10 shrink-0">
-            <button className="bg-[#ff4757] text-white font-black font-mono border-2 border-black px-4 py-2 sm:px-6 sm:py-3 text-xs sm:text-sm shadow-[4px_4px_0px_#000000] group-hover:translate-y-1 group-hover:translate-x-1 group-hover:shadow-[0px_0px_0px_#000000] transition-all flex items-center gap-2">
-                VER PROMO MR VEINZ <ArrowUpRight className="w-4 h-4" />
-            </button>
-        </div>
-      </div>
-
-      {/* View Mode Switcher & Counter */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2 pb-1 border-b border-[#2b2b2b]">
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] sm:text-xs text-[#888] font-bold uppercase tracking-wider">
-            MODO DE VISUALIZACIÓN:
-          </span>
-          <div className="inline-flex p-1 bg-[#161616] border-2 border-[#333] rounded-lg">
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`px-3 py-1.5 text-xs font-bold font-mono uppercase rounded-md transition-all flex items-center gap-1.5 cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-[#c3f400] text-black shadow-[2px_2px_0px_#000]'
-                  : 'text-[#888] hover:text-white'
-              }`}
+    <div className="w-full bg-white text-[#111111]">
+      {/* ================================================================
+          EDITORIAL HERO SPOTLIGHT / DIAGONAL SPLIT COMPARISON STAGE
+          (Matches reference screens with giant vertical wordmark)
+         ================================================================ */}
+      {spotlightProduct && (
+        <section className="relative w-full overflow-hidden bg-white border-b border-[#F2F3F5]">
+          <div className="max-w-[1440px] mx-auto px-5 md:px-10 relative min-h-[540px] md:min-h-[650px] flex flex-col justify-between py-8 md:py-12">
+            {/* Giant vertical rotated gray background wordmark */}
+            <div
+              aria-hidden="true"
+              className="editorial-vertical-word absolute left-4 sm:left-14 md:left-[18%] top-1/2 -translate-y-1/2 text-[96px] sm:text-[148px] md:text-[190px] z-0 opacity-95"
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Cuadrícula</span>
-            </button>
-            <button
-              onClick={() => setViewMode('bento')}
-              className={`px-3 py-1.5 text-xs font-bold font-mono uppercase rounded-md transition-all flex items-center gap-1.5 cursor-pointer ${
-                viewMode === 'bento'
-                  ? 'bg-[#c3f400] text-black shadow-[2px_2px_0px_#000]'
-                  : 'text-[#aaa] hover:text-[#c3f400]'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Bento Expandible</span>
-              <span className="bg-[#ff4757] text-white text-[8px] px-1 py-0.2 rounded font-bold ml-1 animate-pulse">
-                ANIMADO
-              </span>
-            </button>
-          </div>
-        </div>
+              {watermarkText}
+            </div>
 
-        <div className="text-xs text-[#888] font-mono flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#c3f400] animate-ping" />
-          <span>MOSTRANDO <strong className="text-white">{filteredProducts.length}</strong> PRODUCTOS</span>
-        </div>
-      </div>
+            {/* Subtle left/right chevron navigation */}
+            {filteredProducts.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Anterior producto"
+                  onClick={() =>
+                    setHeroIndex((prev) =>
+                      (prev - 1 + filteredProducts.length) % filteredProducts.length
+                    )
+                  }
+                  className="hidden sm:flex absolute left-4 md:left-7 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full items-center justify-center text-[#9CA3AF] hover:text-[#111111] hover:bg-[#F3F4F6] transition-all cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" strokeWidth={1.6} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Siguiente producto"
+                  onClick={() =>
+                    setHeroIndex((prev) => (prev + 1) % filteredProducts.length)
+                  }
+                  className="hidden sm:flex absolute right-4 md:right-7 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full items-center justify-center text-[#9CA3AF] hover:text-[#111111] hover:bg-[#F3F4F6] transition-all cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" strokeWidth={1.6} />
+                </button>
+              </>
+            )}
 
-      {viewMode === 'bento' ? (
-        <div className="py-2">
-          <div className="bg-[#121212] border-2 border-[#2b2b2b] p-4 rounded-xl mb-6 flex items-center justify-between shadow-[4px_4px_0px_#000]">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-[#c3f400]/10 border border-[#c3f400] text-[#c3f400] rounded-lg">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-white font-bold text-sm uppercase">Modo Bento Card Expandible</h4>
-                <p className="text-xs text-[#888]">Haz clic en cualquier tarjeta para desplegar su ficha interactiva con animación fluida sin scroll brusco.</p>
+            {/* Main Showcase Content */}
+            <div className="relative z-10 flex-1 flex items-center justify-center w-full my-4">
+              <AnimatePresence mode="wait">
+                {!diagonalMode ? (
+                  /* ---------- SINGLE SPOTLIGHT HERO ---------- */
+                  <motion.div
+                    key={`spotlight-${spotlightProduct.id}`}
+                    initial={{ opacity: 0, y: 18, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -12, scale: 0.97 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full flex flex-col items-center md:items-end md:pr-[10%] lg:pr-[14%]"
+                  >
+                    <div
+                      onClick={() => onSelectProduct(spotlightProduct.id)}
+                      className="relative flex flex-col items-center cursor-pointer group"
+                    >
+                      <div className="relative w-[260px] h-[290px] sm:w-[330px] sm:h-[360px] md:w-[390px] md:h-[420px] flex items-center justify-center">
+                        <img
+                          src={spotlightProduct.image}
+                          alt={spotlightProduct.name}
+                          className="max-h-full max-w-full object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.03]"
+                        />
+                      </div>
+
+                      {/* Subtle floor contact shadow */}
+                      <div className="w-48 sm:w-64 h-6 rounded-full editorial-floor-oval -mt-4 mb-2" />
+
+                      {/* Brand + Name + Blue Pill "More" button */}
+                      <div className="w-full max-w-[380px] flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 px-1">
+                        <div className="text-center sm:text-left">
+                          <span className="text-[11px] font-bold tracking-[0.18em] text-[#111111] uppercase block">
+                            {spotlightProduct.brand || 'NEOSUPP'}
+                          </span>
+                          <h1 className="text-sm sm:text-[15px] font-semibold text-[#111111] uppercase tracking-wide mt-0.5 leading-snug">
+                            <TextAnimation key={spotlightProduct.id} divideBy="word" delay={0.05}>
+                              {spotlightProduct.name}
+                            </TextAnimation>
+                          </h1>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectProduct(spotlightProduct.id);
+                          }}
+                          className="editorial-blue-pill px-8 py-2.5 text-xs font-semibold tracking-wide cursor-pointer self-center sm:self-auto shrink-0"
+                        >
+                          More
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                ) : (
+                  /* ---------- DIAGONAL SPLIT COMPARISON CAROUSEL ---------- */
+                  <motion.div
+                    key={`diagonal-${safeIndex}`}
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full grid grid-cols-1 md:grid-cols-3 gap-0 items-stretch min-h-[420px] md:min-h-[460px] md:pl-[12%]"
+                  >
+                    {sliceProducts.map((prod, idx) => {
+                      const isFeatured = idx === sliceProducts.length - 1;
+                      const clipClass =
+                        sliceProducts.length === 3
+                          ? idx === 0
+                            ? 'md:diagonal-slice-left'
+                            : idx === 1
+                            ? 'md:diagonal-slice-mid md:-ml-12'
+                            : 'md:diagonal-slice-right md:-ml-12'
+                          : sliceProducts.length === 2
+                          ? idx === 0
+                            ? 'md:diagonal-slice-left'
+                            : 'md:diagonal-slice-right md:-ml-8'
+                          : '';
+
+                      return (
+                        <div
+                          key={`${prod.id}-${idx}`}
+                          onClick={() => onSelectProduct(prod.id)}
+                          className={`relative flex flex-col justify-between items-center py-8 px-6 cursor-pointer group transition-colors duration-300 border-b md:border-b-0 border-[#F0F1F3] ${clipClass} ${
+                            isFeatured
+                              ? 'bg-white z-20'
+                              : 'bg-[#FAFAFB] hover:bg-white z-10'
+                          }`}
+                        >
+                          {/* Subtle diagonal crisp hairline separator */}
+                          {idx > 0 && (
+                            <div
+                              aria-hidden="true"
+                              className="hidden md:block absolute inset-y-0 left-0 w-px bg-[#E5E7EB] rotate-[14deg] origin-center pointer-events-none"
+                            />
+                          )}
+
+                          <div className="flex-1 flex items-center justify-center w-full py-2">
+                            <img
+                              src={prod.image}
+                              alt={prod.name}
+                              className={`object-contain transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                isFeatured
+                                  ? 'h-56 sm:h-64 md:h-72 editorial-tub-shadow group-hover:scale-105'
+                                  : 'h-48 sm:h-52 md:h-60 opacity-85 grayscale-[18%] group-hover:opacity-100 group-hover:grayscale-0 group-hover:scale-105 editorial-tub-shadow'
+                              }`}
+                            />
+                          </div>
+
+                          <div className="w-full max-w-[260px] flex items-center justify-between gap-3 pt-4">
+                            <div className="min-w-0">
+                              <span className="text-[10px] font-bold tracking-[0.16em] uppercase text-[#111111] block truncate">
+                                {prod.brand || 'NEOSUPP'}
+                              </span>
+                              <span className="text-xs font-medium text-[#525866] uppercase truncate block">
+                                {prod.name}
+                              </span>
+                            </div>
+
+                            {isFeatured && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onSelectProduct(prod.id);
+                                }}
+                                className="editorial-blue-pill px-6 py-2 text-xs font-semibold cursor-pointer shrink-0"
+                              >
+                                More
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Bottom Stage Bar: Circular Toggle (Spotlight ↔ Diagonal Split) + Counter */}
+            <div className="relative z-20 flex items-center justify-between pt-4">
+              <div className="w-16 hidden sm:block" />
+
+              <button
+                type="button"
+                onClick={() => setDiagonalMode((prev) => !prev)}
+                aria-label={diagonalMode ? 'Vista destacada' : 'Vista diagonal comparativa'}
+                title={diagonalMode ? 'Cerrar comparación' : 'Ver división diagonal'}
+                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                  diagonalMode
+                    ? 'bg-[#D4D7DD] text-[#111111] hover:bg-[#111111] hover:text-white'
+                    : 'border border-[#D4D7DD] text-[#9CA3AF] hover:border-[#111111] hover:text-[#111111]'
+                }`}
+              >
+                {diagonalMode ? (
+                  <X className="w-4 h-4" strokeWidth={2} />
+                ) : (
+                  <span className="w-2.5 h-2.5 rounded-full border border-current" />
+                )}
+              </button>
+
+              <div className="text-xs text-[#9CA3AF] font-medium tabular-nums tracking-[0.12em] w-16 text-right">
+                {safeIndex + 1} / {filteredProducts.length}
               </div>
             </div>
           </div>
-          <ExpandableBentoGrid items={bentoItems} />
-        </div>
-      ) : (
-        /* Grid of Neo-Brutalist Product Cards */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {filteredProducts.map((product, idx) => {
-          const isHardcore = product.isHardcore || product.level === 'AVANZADO';
-          const isHovered = hoveredCard === product.id;
+        </section>
+      )}
 
-          return (
-            <motion.div
-              key={product.id}
-              layout
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: Math.min(idx * 0.035, 0.28), ease: [0.16, 1, 0.3, 1] }}
-              onMouseEnter={() => setHoveredCard(product.id)}
-              onMouseLeave={() => setHoveredCard(null)}
-              className={`bg-[#141414] border-3 ${
-                isHardcore
-                  ? 'border-[#ff4757]'
-                  : 'border-[#333333]'
-              } hover:border-[#c3f400] transition-all duration-200 flex flex-col justify-between relative group ${
-                isHovered
-                  ? 'shadow-[6px_6px_0px_#c3f400] -translate-x-1 -translate-y-1'
-                  : 'shadow-[4px_4px_0px_#000000]'
-              }`}
-            >
-              {/* Card Top Stamp Bar */}
-              {product.brand && (
-                <div className={`absolute top-0 left-0 -translate-y-1/2 translate-x-2 z-20 px-2 py-0.5 text-[8px] font-bold uppercase tracking-wider border ${
-                  product.brand === 'MYPROTEIN' 
-                    ? 'bg-[#007eb3] text-white border-[#00293d] shadow-[1px_1px_0px_#00293d]' 
-                    : 'bg-[#ff4757] text-white border-[#550000] shadow-[1px_1px_0px_#550000]'
-                }`}>
-                  {product.brand}
-                </div>
-              )}
-              <div className="bg-[#1e1e1e] p-3 border-b-2 border-inherit flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-[10px] text-[#a0a09a] uppercase font-bold">
-                  <span className="bg-black text-[#c3f400] px-1 py-0.5 border border-[#333]">
-                    #{String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <span className="truncate">{product.series}</span>
-                </div>
+      {/* ================================================================
+          FULL EDITORIAL CATALOG SECTION
+         ================================================================ */}
+      <div className="w-full max-w-[1440px] mx-auto px-5 md:px-10 py-14 md:py-20 space-y-12">
+        {/* Clean inline brand filters + view toggle */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-[#EFEFEF] pb-6">
+          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+            {[
+              { id: 'all', label: 'Todas' },
+              { id: 'DRAGON PHARMA', label: 'Dragon Pharma' },
+              { id: 'MYPROTEIN', label: 'Myprotein' },
+            ].map((brand) => {
+              const isActive = selectedBrand === brand.id;
+              return (
+                <button
+                  key={brand.id}
+                  type="button"
+                  onClick={() => setSelectedBrand(brand.id)}
+                  className={`text-xs sm:text-[13px] tracking-[0.14em] uppercase whitespace-nowrap shrink-0 pb-1.5 border-b-2 transition-colors cursor-pointer ${
+                    isActive
+                      ? 'text-[#111111] font-bold border-[#111111]'
+                      : 'text-[#8E939C] font-medium border-transparent hover:text-[#111111]'
+                  }`}
+                >
+                  {brand.label}
+                </button>
+              );
+            })}
+          </div>
 
-                {product.badge && (
-                  <span
-                    className={`font-mono text-[9px] font-bold px-1.5 py-0.5 uppercase border border-black ${
-                      isHardcore
-                        ? 'bg-[#ff4757] text-white shadow-[1px_1px_0px_#fff]'
-                        : 'bg-[#c3f400] text-black shadow-[1px_1px_0px_#fff]'
-                    }`}
-                  >
-                    {product.badge}
-                  </span>
-                )}
-              </div>
+          <div className="flex items-center justify-between md:justify-end gap-5">
+            <span className="text-xs text-[#8E939C] tabular-nums">
+              {filteredProducts.length} productos
+            </span>
 
-              {/* Product Visual Container with Neo-Brutalist Backplate */}
-              <div
-                onClick={() => onSelectProduct(product.id)}
-                className="p-6 bg-[#0c0c0c] relative flex items-center justify-center cursor-pointer overflow-hidden aspect-square border-b-2 border-inherit neo-dots-bg"
+            <div className="inline-flex items-center gap-1 bg-[#F3F4F6] p-1 rounded-full">
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-white text-[#111111] shadow-sm'
+                    : 'text-[#6B7280] hover:text-[#111111]'
+                }`}
               >
-                {/* Technical Watermark Stamp */}
-                <div className="absolute top-2 left-2 text-[9px] text-[#444] font-mono select-none">
-                  SPEC: {product.specs[0]?.value || '100%'}
-                </div>
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Grid</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('bento')}
+                className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  viewMode === 'bento'
+                    ? 'bg-white text-[#111111] shadow-sm'
+                    : 'text-[#6B7280] hover:text-[#111111]'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Bento</span>
+              </button>
+            </div>
+          </div>
+        </div>
 
-                <div className="absolute bottom-2 right-2 text-[9px] text-[#333] font-mono select-none uppercase">
-                  [NEO-NUTRICION]
-                </div>
-
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="max-h-52 w-auto object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)] transform transition-transform duration-200 group-hover:scale-105"
-                />
-
-                {/* Quick Info Overlay on Hover */}
-                {isHovered && (
-                  <div className="absolute inset-0 bg-[#0d0d0d]/95 p-4 flex flex-col justify-between animate-in fade-in duration-100 z-10 border-2 border-[#c3f400]">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between border-b border-[#333] pb-1">
-                        <span className="text-[10px] text-[#c3f400] font-bold uppercase">
-                          // INGREDIENTES CLAVE
-                        </span>
-                        <span className="text-[9px] text-[#888]">DOSIS REAL</span>
-                      </div>
-                      
-                      {product.specs.slice(0, 4).map((spec, sIdx) => (
-                        <div key={sIdx} className="flex justify-between items-center text-xs py-0.5 border-b border-[#222]">
-                          <span className="text-[#aaa] text-[11px]">{spec.label}</span>
-                          <span className="text-white font-bold">{spec.value}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="bg-[#c3f400] text-black text-center py-1.5 font-bold text-xs uppercase flex items-center justify-center gap-1">
-                      <span>VER DETALLE COMPLETO</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Card Body */}
-              <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-1">
-                      <Star className="w-3.5 h-3.5 fill-[#c3f400] text-[#c3f400]" />
-                      <span className="text-xs font-bold text-white">
-                        {product.rating.toFixed(1)}
-                      </span>
-                      <span className="text-[10px] text-[#777]">
-                        ({product.reviewsCount} REVIEWS)
-                      </span>
-                    </div>
-
-                    {product.level && (
-                      <span
-                        className={`text-[9px] font-bold px-1.5 py-0.5 border ${
-                          product.level === 'AVANZADO'
-                            ? 'text-[#ff4757] border-[#ff4757] bg-[#ff4757]/10'
-                            : 'text-[#c3f400] border-[#c3f400] bg-[#c3f400]/10'
-                        }`}
-                      >
-                        {product.level}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3
+        {viewMode === 'bento' ? (
+          <div className="py-2">
+            <ExpandableBentoGrid items={bentoItems} />
+          </div>
+        ) : (
+          /* Minimal Editorial Product Grid */
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12">
+            {filteredProducts.map((product, idx) => {
+              const isHovered = hoveredCard === product.id;
+              return (
+                <motion.article
+                  key={product.id}
+                  layout
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.3,
+                    delay: Math.min(idx * 0.03, 0.24),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  onMouseEnter={() => setHoveredCard(product.id)}
+                  onMouseLeave={() => setHoveredCard(null)}
+                  className="group flex flex-col justify-between bg-white"
+                >
+                  {/* Image Stage */}
+                  <div
                     onClick={() => onSelectProduct(product.id)}
-                    className="font-mono text-xl font-bold text-white group-hover:text-[#c3f400] transition-colors cursor-pointer uppercase leading-tight tracking-tight"
+                    className="relative aspect-[4/4.3] bg-[#F8F9FA] rounded-[24px] flex items-center justify-center p-8 overflow-hidden cursor-pointer transition-colors duration-300 group-hover:bg-[#F1F3F5]"
                   >
-                    {product.name}
-                  </h3>
-
-                  <p className="text-xs text-[#999990] line-clamp-2 mt-1 leading-snug">
-                    {product.subtitle}
-                  </p>
-
-                  {/* Flavor & Size Badges */}
-                  <div className="pt-2 space-y-1.5">
-                    {product.flavors && product.flavors.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {product.flavors.map((fl) => {
-                          const fTheme = product.flavorThemes?.[fl];
-                          let textColor = fTheme?.color || '#c3f400';
-                          
-                          if (!fTheme) {
-                            const f = fl.toLowerCase();
-                            if (f.includes('chocolate') || f.includes('churro') || f.includes('dulce') || f.includes('brownie') || f.includes('hazelnut') || f.includes('barbecue')) textColor = '#d29668';
-                            else if (f.includes('strawberry') || f.includes('pink') || f.includes('cotton candy')) textColor = '#ff7675';
-                            else if (f.includes('mango') || f.includes('orange') || f.includes('mangonada') || f.includes('buffalo')) textColor = '#ff9f43';
-                            else if (f.includes('lemon') || f.includes('lime') || f.includes('kiwi')) textColor = '#1dd1a1';
-                            else if (f.includes('jacked')) textColor = '#ff4757';
-                            else if (f.includes('blueberry') || f.includes('grape') || f.includes('blue')) textColor = '#54a0ff';
-                            else if (f.includes('vanilla') || f.includes('vainilla') || f.includes('coconut') || f.includes('white') || f.includes('leche') || f.includes('mayonesa')) textColor = '#c8d6e5';
-                            else if (f.includes('ketchup')) textColor = '#ff6b6b';
-                            else if (f.includes('mostaza') || f.includes('chicken')) textColor = '#feca57';
-                          }
-
-                          return (
-                            <span
-                              key={fl}
-                              className="text-[9px] font-mono px-1.5 py-0.5 bg-[#1f1f1f] border border-[#333] font-bold"
-                              style={{ color: textColor }}
-                            >
-                              {fl}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
-                    {product.sizes && product.sizes.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {product.sizes.map((sz) => {
-                          const p = product.sizePrices?.[sz];
-                          return (
-                            <span
-                              key={sz}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onSelectProduct(product.id);
-                              }}
-                              className="text-[9px] font-mono px-1.5 py-0.5 bg-[#161616] border border-[#333] text-[#dcdcd0] hover:border-white hover:text-white cursor-pointer"
-                            >
-                              {sz} {p ? `• ${p} Bs.` : ''}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Price & Action Box */}
-                <div className="pt-3 border-t-2 border-[#262626] flex items-center justify-between gap-2">
-                  <div>
-                    <span className="text-[9px] text-[#777] block font-bold uppercase">
-                      {product.sizePrices ? 'DESDE' : 'PRECIO FINAL'}
+                    {/* Subtle index number */}
+                    <span className="absolute top-4 left-5 text-[10px] font-medium text-[#B5B9C0] tabular-nums">
+                      {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <div className="flex items-end gap-1.5">
-                      <span className="text-2xl font-bold text-white font-mono leading-none">
-                        {product.currency === 'Bs.' ? `${product.price} ${product.currency}` : `${product.currency}${product.price.toFixed(2)}`}
-                      </span>
-                      {product.originalPrice && (
-                        <span className="text-sm font-bold text-[#ff4757] font-mono line-through mb-0.5">
-                          {product.originalPrice}
-                        </span>
-                      )}
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-1.5">
+                    {/* Floating matte-black + quick add button */}
                     <button
-                      onClick={() =>
+                      type="button"
+                      aria-label={`Añadir rápido ${product.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
                         onAddToCart(
                           product,
                           product.flavors?.[0] || 'UNFLAVORED',
                           product.sizes?.[0] || 'STANDARD',
                           1
-                        )
-                      }
-                      aria-label="Añadir al carrito"
-                      className="p-2.5 bg-[#202020] border-2 border-[#444] hover:bg-[#c3f400] hover:text-black hover:border-black text-white transition-all neo-btn-press shadow-[2px_2px_0px_#000]"
-                      title="Añadir rápido"
+                        );
+                      }}
+                      className={`absolute top-4 right-4 z-10 w-9 h-9 editorial-black-fab flex items-center justify-center cursor-pointer transition-opacity duration-200 ${
+                        isHovered ? 'opacity-100' : 'opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
+                      }`}
                     >
-                      <ShoppingBag className="w-4 h-4" />
+                      <Plus className="w-4 h-4" strokeWidth={2.2} />
                     </button>
 
-                    <button
-                      onClick={() => onSelectProduct(product.id)}
-                      className="px-3.5 py-2.5 bg-[#c3f400] text-black font-mono font-bold text-xs uppercase border-2 border-black hover:bg-white transition-all neo-btn-press shadow-[3px_3px_0px_#ffffff]"
-                    >
-                      COMPRAR
-                    </button>
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="max-h-56 w-auto object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:-translate-y-1"
+                    />
                   </div>
-                </div>
-              </div>
 
-              {/* Card Footer Barcode Sticker */}
-              <div className="bg-[#0f0f0f] px-3 py-1.5 border-t border-[#222] flex items-center justify-between text-[9px] text-[#666]">
-                <span className="font-mono">ART. #{product.id.substring(0, 8).toUpperCase()}</span>
-                <div className="w-16 h-3 barcode-lime opacity-70"></div>
-                <span className="text-[#c3f400] font-bold">STOCK DISP</span>
-              </div>
-            </motion.div>
-          );
-        })}
+                  {/* Minimal Card Meta */}
+                  <div className="pt-5 flex flex-col flex-1 justify-between gap-4">
+                    <div
+                      onClick={() => onSelectProduct(product.id)}
+                      className="cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8E939C]">
+                        <span>{product.brand || product.series}</span>
+                        {product.badge && (
+                          <span className="text-[#111111]">{product.badge}</span>
+                        )}
+                      </div>
+                      <h3 className="font-display text-lg font-bold text-[#111111] uppercase leading-tight tracking-tight group-hover:text-[#3B82F6] transition-colors">
+                        {product.name}
+                      </h3>
+                      <p className="text-xs text-[#8E939C] line-clamp-1">
+                        {product.subtitle}
+                      </p>
+                    </div>
+
+                    {/* Sizes inline preview + Price + Blue Pill More */}
+                    <div className="flex items-center justify-between gap-3 pt-1">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-lg font-bold text-[#111111] tabular-nums">
+                          {formatPrice(product)}
+                        </span>
+                        {product.originalPrice && (
+                          <span className="text-xs text-[#B5B9C0] line-through tabular-nums">
+                            {product.originalPrice}
+                          </span>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onSelectProduct(product.id)}
+                        className="editorial-blue-pill px-5 py-2 text-[11px] font-semibold tracking-wide cursor-pointer shrink-0"
+                      >
+                        More
+                      </button>
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        )}
       </div>
-      )}
-
-
     </div>
   );
 };

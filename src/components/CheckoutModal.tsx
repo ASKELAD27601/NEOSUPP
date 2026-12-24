@@ -6,7 +6,7 @@ import {
   CheckCircle2,
   ArrowRight,
   QrCode,
-  Upload
+  Upload,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -67,14 +67,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setStep('processing');
 
     const generatedId = `NEO-ORD-${Math.floor(100000 + Math.random() * 900000)}`;
-    const dateStr = new Date().toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-
     const phone = "59174409120"; 
     
     let message = `*NUEVO PEDIDO - NEOSUPP*\n`;
@@ -108,7 +100,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
     
     message += `\n*PAGO:*\n`;
-    let methodText = formData.paymentMethod === 'qr' ? 'Pago QR' : 'Pago contra entrega (Efectivo/QR)';
+    const methodText = formData.paymentMethod === 'qr' ? 'Pago QR' : 'Pago contra entrega (Efectivo/QR)';
     message += `Método: ${methodText}\n`;
     message += `*Total ${formData.paymentMethod === 'pago_destino' ? 'a Pagar' : 'Pagado'}:* ${formatPrice(grandTotal)} ${primaryCurrency === 'Bs.' ? 'BOB' : 'USD'}\n`;
     
@@ -138,354 +130,345 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }, 1000);
   };
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto flex items-start justify-center p-4 sm:p-6 py-10 font-mono">
-          {/* Animated Backdrop */}
+        <div className="fixed inset-0 z-50 overflow-y-auto flex items-start justify-center p-4 sm:p-6 py-10">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/90 backdrop-blur-md"
+            className="fixed inset-0 bg-black/35 backdrop-blur-[3px]"
             onClick={onClose}
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            initial={{ opacity: 0, y: 18, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.96 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-[#111111] border-4 border-black text-[#f4f4f0] w-full max-w-3xl neo-shadow-lime-lg relative overflow-hidden z-10"
+            exit={{ opacity: 0, y: 12, scale: 0.97 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-white text-[#111111] w-full max-w-3xl rounded-[28px] shadow-[0_30px_80px_rgba(0,0,0,0.2)] relative overflow-hidden z-10"
           >
-            {/* Top Header */}
-            <div className="bg-[#181818] border-b-3 border-black p-4 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 bg-[#c3f400] border border-black animate-pulse"></span>
-                <span className="text-xs uppercase tracking-widest text-[#c3f400] font-bold">
-                  {step === 'ticket' ? '[ RECIBO OFICIAL // ORDEN EMITIDA ]' : <>[ NEOSUPP <span className="text-[10px] text-[#c3f400]">BY NEO NUTRITION</span> CHECKOUT TERMINAL ]</>}
-                </span>
-              </div>
+            {/* Header */}
+            <div className="px-6 sm:px-8 py-5 border-b border-[#EFEFEF] flex items-center justify-between">
+              <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#111111]">
+                Checkout · NEOSUPP
+              </span>
               <button
                 onClick={onClose}
-                className="p-1 bg-black text-white hover:text-[#c3f400] border border-[#333] transition-colors"
+                aria-label="Cerrar checkout"
+                className="p-2 -mr-2 text-[#9CA3AF] hover:text-[#111111] transition-colors cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" strokeWidth={1.8} />
               </button>
             </div>
 
-        {/* STEP 1: FORM */}
-        {step === 'form' && (
-          <form onSubmit={handleSubmitOrder} className="p-6 md:p-8 space-y-6">
-            <div className="flex items-center justify-between border-b-2 border-[#2a2a2a] pb-4">
-              <div>
-                <h2 className="text-2xl sm:text-3xl font-mono font-bold text-white uppercase leading-none">
-                  DATOS DE DESPACHO &amp; PAGO
-                </h2>
-                <p className="text-xs text-[#888] mt-1 font-bold">
-                  Ingresa tus datos para generar tu orden oficial de NEOSUPP <span className="text-[10px] text-[#c3f400]">BY NEO NUTRITION</span>.
-                </p>
-              </div>
-              <span className="text-2xl font-mono font-bold text-[#c3f400] hidden sm:block">
-                ${grandTotal.toFixed(2)} USD
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Shipping Data */}
-              <div className="space-y-3">
-                <span className="text-xs text-[#c3f400] uppercase tracking-widest block font-bold">
-                  01. TIPO Y DATOS DE ENVÍO
-                </span>
-                
-                <div className="flex gap-2 mb-2">
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, deliveryMethod: 'sucre' })}
-                    className={`flex-1 p-2 border-2 text-[10px] font-bold uppercase transition-all neo-btn-press ${
-                      formData.deliveryMethod === 'sucre'
-                        ? 'bg-[#c3f400] text-black border-black shadow-[2px_2px_0px_#ffffff]'
-                        : 'bg-black text-[#888] border-[#333]'
-                    }`}
-                  >
-                    DELIVERY (SUCRE)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (formData.paymentMethod === 'pago_destino') {
-                        setFormData({ ...formData, deliveryMethod: 'nacional', paymentMethod: 'qr' });
-                      } else {
-                        setFormData({ ...formData, deliveryMethod: 'nacional' });
-                      }
-                    }}
-                    className={`flex-1 p-2 border-2 text-[10px] font-bold uppercase transition-all neo-btn-press ${
-                      formData.deliveryMethod === 'nacional'
-                        ? 'bg-[#c3f400] text-black border-black shadow-[2px_2px_0px_#ffffff]'
-                        : 'bg-black text-[#888] border-[#333]'
-                    }`}
-                  >
-                    ENVÍO NACIONAL
-                  </button>
+            {step === 'form' && (
+              <form onSubmit={handleSubmitOrder} className="p-6 sm:p-8 space-y-6">
+                <div className="flex items-end justify-between border-b border-[#F3F4F6] pb-4 gap-4">
+                  <div>
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] uppercase leading-none">
+                      Despacho y pago
+                    </h2>
+                    <p className="text-xs text-[#8E939C] mt-1.5">
+                      Completa tus datos para confirmar tu orden por WhatsApp.
+                    </p>
+                  </div>
+                  <span className="font-display text-2xl font-bold text-[#111111] tabular-nums hidden sm:block">
+                    {formatPrice(grandTotal)}
+                  </span>
                 </div>
 
-                <div className="space-y-2.5 text-xs">
-                  <div>
-                    <label className="text-[#888] block mb-1 font-bold">NOMBRE COMPLETO</label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full bg-black border-2 border-black p-2.5 text-white font-bold focus:border-[#c3f400] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[#888] block mb-1 font-bold">EMAIL (PARA TICKET QR)</label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full bg-black border-2 border-black p-2.5 text-white font-bold focus:border-[#c3f400] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[#888] block mb-1 font-bold">TELÉFONO MÓVIL</label>
-                    <input
-                      type="tel"
-                      required
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full bg-black border-2 border-black p-2.5 text-white font-bold focus:border-[#c3f400] focus:outline-none"
-                    />
-                  </div>
-                  
-                  {formData.deliveryMethod === 'sucre' ? (
-                    <div className="space-y-2.5">
-                      <div>
-                        <label className="text-[#888] block mb-1 font-bold">DIRECCIÓN DE ENTREGA</label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="Ej. Calle Junín #123, Zona Central"
-                          value={formData.address}
-                          onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                          className="w-full bg-black border-2 border-black p-2.5 text-white font-bold focus:border-[#c3f400] focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[#888] block mb-1 font-bold flex items-center justify-between">
-                          <span>ENLACE DE UBICACIÓN (MAPS)</span>
-                          <span className="text-[10px] text-[#00f0ff]">OPCIONAL</span>
-                        </label>
-                        <input
-                          type="url"
-                          placeholder="Pega aquí el link de Google Maps..."
-                          value={formData.mapsLink || ''}
-                          onChange={(e) => setFormData({ ...formData, mapsLink: e.target.value })}
-                          className="w-full bg-black border-2 border-black p-2.5 text-white font-bold focus:border-[#c3f400] focus:outline-none"
-                        />
-                      </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* Shipping */}
+                  <div className="space-y-4">
+                    <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#8E939C] block">
+                      01 · Envío
+                    </span>
+
+                    <div className="flex gap-2 bg-[#F3F4F6] p-1 rounded-full">
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, deliveryMethod: 'sucre' })}
+                        className={`flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                          formData.deliveryMethod === 'sucre'
+                            ? 'bg-[#111111] text-white'
+                            : 'text-[#6B7280] hover:text-[#111111]'
+                        }`}
+                      >
+                        Delivery Sucre
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (formData.paymentMethod === 'pago_destino') {
+                            setFormData({ ...formData, deliveryMethod: 'nacional', paymentMethod: 'qr' });
+                          } else {
+                            setFormData({ ...formData, deliveryMethod: 'nacional' });
+                          }
+                        }}
+                        className={`flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                          formData.deliveryMethod === 'nacional'
+                            ? 'bg-[#111111] text-white'
+                            : 'text-[#6B7280] hover:text-[#111111]'
+                        }`}
+                      >
+                        Envío Nacional
+                      </button>
                     </div>
-                  ) : (
-                    <>
+
+                    <div className="space-y-3 text-xs">
                       <div>
-                        <label className="text-[#888] block mb-1 font-bold">DEPARTAMENTO / CIUDAD</label>
+                        <label className="text-[#6B7280] block mb-1.5 font-medium">Nombre completo</label>
                         <input
                           type="text"
                           required
-                          placeholder="Ej. La Paz, Cochabamba, Potosí..."
-                          value={formData.city}
-                          onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                          className="w-full bg-black border-2 border-black p-2.5 text-white font-bold focus:border-[#c3f400] focus:outline-none"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
                         />
                       </div>
                       <div>
-                        <label className="text-[#888] block mb-1 font-bold">AGENCIA O TERMINAL PARA RECOJO</label>
+                        <label className="text-[#6B7280] block mb-1.5 font-medium">Email</label>
                         <input
-                          type="text"
+                          type="email"
                           required
-                          placeholder="Ej. Terminal de buses, Flota Copacabana"
-                          value={formData.address}
-                          onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                          className="w-full bg-black border-2 border-black p-2.5 text-white font-bold focus:border-[#c3f400] focus:outline-none"
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
                         />
                       </div>
-                    </>
-                  )}
+                      <div>
+                        <label className="text-[#6B7280] block mb-1.5 font-medium">Teléfono móvil</label>
+                        <input
+                          type="tel"
+                          required
+                          value={formData.phone}
+                          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                          className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                        />
+                      </div>
+
+                      {formData.deliveryMethod === 'sucre' ? (
+                        <>
+                          <div>
+                            <label className="text-[#6B7280] block mb-1.5 font-medium">Dirección de entrega</label>
+                            <input
+                              type="text"
+                              required
+                              placeholder="Ej. Calle Junín #123"
+                              value={formData.address}
+                              onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                              className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] placeholder-[#9CA3AF] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[#6B7280] block mb-1.5 font-medium">
+                              Enlace de Google Maps (opcional)
+                            </label>
+                            <input
+                              type="url"
+                              placeholder="https://maps.google.com/..."
+                              value={formData.mapsLink || ''}
+                              onChange={(e) => setFormData({ ...formData, mapsLink: e.target.value })}
+                              className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] placeholder-[#9CA3AF] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                            />
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div>
+                            <label className="text-[#6B7280] block mb-1.5 font-medium">Departamento / Ciudad</label>
+                            <input
+                              type="text"
+                              required
+                              placeholder="Ej. La Paz, Cochabamba..."
+                              value={formData.city}
+                              onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                              className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] placeholder-[#9CA3AF] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[#6B7280] block mb-1.5 font-medium">Agencia o terminal</label>
+                            <input
+                              type="text"
+                              required
+                              placeholder="Ej. Terminal de buses"
+                              value={formData.address}
+                              onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                              className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] placeholder-[#9CA3AF] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Payment */}
+                  <div className="space-y-4">
+                    <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#8E939C] block">
+                      02 · Método de pago
+                    </span>
+
+                    <div className={`grid ${formData.deliveryMethod === 'sucre' ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5`}>
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, paymentMethod: 'qr' })}
+                        className={`p-3.5 rounded-2xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
+                          formData.paymentMethod === 'qr' || formData.paymentMethod === 'studio'
+                            ? 'bg-[#111111] text-white border-[#111111]'
+                            : 'bg-[#F8F9FA] text-[#6B7280] border-[#E5E7EB] hover:text-[#111111]'
+                        }`}
+                      >
+                        <QrCode className="w-5 h-5" />
+                        <span>Pago QR</span>
+                      </button>
+
+                      {formData.deliveryMethod === 'sucre' && (
+                        <button
+                          type="button"
+                          onClick={() => setFormData({ ...formData, paymentMethod: 'pago_destino' })}
+                          className={`p-3.5 rounded-2xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
+                            formData.paymentMethod === 'pago_destino'
+                              ? 'bg-[#111111] text-white border-[#111111]'
+                              : 'bg-[#F8F9FA] text-[#6B7280] border-[#E5E7EB] hover:text-[#111111]'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-5 h-5" />
+                          <span>En destino</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {(formData.paymentMethod === 'qr' || formData.paymentMethod === 'studio') && (
+                      <div className="p-4 bg-[#F8F9FA] rounded-2xl flex flex-col items-center gap-3 text-xs">
+                        <div className="w-40 h-40 bg-white rounded-xl p-2 flex items-center justify-center border border-[#EFEFEF]">
+                          <img
+                            src="/images/products/pago-qr.jpeg"
+                            alt="Código QR de Pago"
+                            className="w-full h-full object-contain"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        </div>
+                        <p className="text-[#111111] font-semibold">Escanea para pagar</p>
+                        <p className="text-[#8E939C] text-center max-w-[210px] leading-relaxed">
+                          Envía el comprobante por WhatsApp al confirmar tu orden.
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="pt-2 border-t border-[#F0F1F3]">
+                      <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#8E939C] block mb-2">
+                        03 · Comprobante
+                      </span>
+
+                      {formData.paymentMethod === 'pago_destino' ? (
+                        <div className="p-3 rounded-2xl bg-[#F8F9FA] flex items-center justify-center gap-2 text-xs text-[#6B7280]">
+                          <ShieldCheck className="w-4 h-4 text-[#111111]" />
+                          <span>No requerido para pago en destino</span>
+                        </div>
+                      ) : (
+                        <label className="cursor-pointer block">
+                          <input
+                            type="file"
+                            accept="image/*,.pdf"
+                            className="hidden"
+                            onChange={(e) => {
+                              if (e.target.files && e.target.files[0]) {
+                                setFormData({ ...formData, receiptName: e.target.files[0].name });
+                              }
+                            }}
+                          />
+                          <div
+                            className={`p-3.5 rounded-2xl border border-dashed flex items-center justify-center gap-2 text-xs font-medium transition-colors ${
+                              formData.receiptName
+                                ? 'border-[#3B82F6] bg-[#EFF6FF] text-[#1D4ED8]'
+                                : 'border-[#D4D7DD] text-[#6B7280] hover:border-[#111111] hover:text-[#111111]'
+                            }`}
+                          >
+                            {formData.receiptName ? (
+                              <>
+                                <CheckCircle2 className="w-4 h-4" />
+                                <span className="truncate max-w-[200px]">{formData.receiptName}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="w-4 h-4" />
+                                <span>Subir comprobante QR</span>
+                              </>
+                            )}
+                          </div>
+                        </label>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              {/* Payment Method */}
-              <div className="space-y-3">
-                <span className="text-xs text-[#00f0ff] uppercase tracking-widest block font-bold">
-                  02. MÉTODO DE PAGO
-                </span>
+                {/* Order Summary */}
+                <div className="border-t border-[#EFEFEF] pt-4 space-y-2">
+                  <div className="flex justify-between items-center text-xs text-[#8E939C]">
+                    <span>Artículos ({items.length})</span>
+                    {promoCode && (
+                      <span className="text-[#3B82F6] font-semibold">
+                        Promo {promoCode}
+                      </span>
+                    )}
+                  </div>
+                  <div className="max-h-24 overflow-y-auto space-y-1">
+                    {items.map((item, idx) => (
+                      <div key={idx} className="flex justify-between text-xs text-[#374151]">
+                        <span>
+                          {item.quantity}× {item.product.name} ({item.size})
+                        </span>
+                        <span className="font-semibold tabular-nums">
+                          {formatPrice(item.price * item.quantity)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
-                <div className={`grid ${formData.deliveryMethod === 'sucre' ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, paymentMethod: 'qr' })}
-                    className={`p-3 border-2 text-[10px] sm:text-xs font-bold uppercase transition-all flex flex-col items-center justify-center text-center gap-1 neo-btn-press ${
-                      formData.paymentMethod === 'qr' || formData.paymentMethod === 'studio'
-                        ? 'bg-[#c3f400] text-black border-black shadow-[3px_3px_0px_#ffffff]'
-                        : 'bg-black text-[#888] border-[#333]'
-                    }`}
-                  >
-                    <QrCode className="w-5 h-5" />
-                    <span>PAGO QR</span>
-                  </button>
+                {/* Footer Actions */}
+                <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 pt-2">
+                  <span className="flex items-center gap-1.5 text-xs text-[#8E939C]">
+                    <ShieldCheck className="w-4 h-4 text-[#111111]" />
+                    <span>Confirmación segura vía WhatsApp</span>
+                  </span>
 
-                  {formData.deliveryMethod === 'sucre' && (
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
                     <button
                       type="button"
-                      onClick={() => setFormData({ ...formData, paymentMethod: 'pago_destino' })}
-                      className={`p-3 border-2 text-[10px] sm:text-xs font-bold uppercase transition-all flex flex-col items-center justify-center text-center gap-1 neo-btn-press ${
-                        formData.paymentMethod === 'pago_destino'
-                          ? 'bg-[#c3f400] text-black border-black shadow-[3px_3px_0px_#ffffff]'
-                          : 'bg-black text-[#888] border-[#333]'
-                      }`}
+                      onClick={onClose}
+                      className="px-6 py-3 rounded-full text-xs font-semibold text-[#6B7280] hover:text-[#111111] transition-colors cursor-pointer"
                     >
-                      <CheckCircle2 className="w-5 h-5" />
-                      <span>PAGAR EN DESTINO</span>
+                      Cancelar
                     </button>
-                  )}
-                </div>
-
-                
-                {(formData.paymentMethod === 'qr' || formData.paymentMethod === 'studio') && (
-                  <div className="p-4 bg-[#181818] border-2 border-[#333] flex flex-col items-center justify-center gap-3 text-xs">
-                    <div className="w-48 h-48 bg-white border-2 border-black flex items-center justify-center relative">
-                      <img 
-                        src="/images/products/pago-qr.jpeg" 
-                        alt="Código QR de Pago" 
-                        className="w-full h-full object-contain" 
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    </div>
-                    <p className="text-[#c3f400] font-bold uppercase text-center">Escanea para pagar</p>
-                    <p className="text-[#888] text-center max-w-[200px]">* Recuerda enviar el comprobante por WhatsApp una vez realizado el pago.</p>
+                    <button
+                      type="submit"
+                      className="editorial-blue-pill flex-1 sm:flex-none px-8 py-3.5 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>Confirmar ({formatPrice(grandTotal)})</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
                   </div>
-                )}
-
-                {/* Receipt Upload */}
-                <div className="pt-2 border-t border-[#333]">
-                  <span className="text-xs text-[#00f0ff] uppercase tracking-widest block font-bold mb-2">
-                    03. COMPROBANTE DE PAGO
-                  </span>
-                  
-                  {formData.paymentMethod === 'pago_destino' ? (
-                    <div className="p-3 bg-[#181818] border-2 border-[#333] flex items-center justify-center gap-2 text-xs font-bold text-[#888]">
-                      <ShieldCheck className="w-5 h-5" />
-                      <span>NO REQUERIDO PARA PAGO EN DESTINO</span>
-                    </div>
-                  ) : (
-                    <>
-                      <label className="cursor-pointer group">
-                        <input 
-                          type="file" 
-                          accept="image/*,.pdf" 
-                          className="hidden" 
-                          onChange={(e) => {
-                            if (e.target.files && e.target.files[0]) {
-                              setFormData({ ...formData, receiptName: e.target.files[0].name });
-                            }
-                          }}
-                        />
-                        <div className={`p-3 border-2 border-dashed flex items-center justify-center gap-2 text-xs font-bold transition-all ${
-                          formData.receiptName 
-                            ? 'border-[#c3f400] bg-[#c3f400]/10 text-[#c3f400]' 
-                            : 'border-[#444] text-[#888] group-hover:border-white group-hover:text-white bg-[#181818]'
-                        }`}>
-                          {formData.receiptName ? (
-                            <>
-                              <CheckCircle2 className="w-5 h-5" />
-                              <span className="truncate max-w-[200px]">{formData.receiptName}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Upload className="w-5 h-5" />
-                              <span>SUBIR FOTO / SCREENSHOT</span>
-                            </>
-                          )}
-                        </div>
-                      </label>
-                      {!formData.receiptName && (
-                        <p className="text-[10px] text-[#666] mt-1 text-center font-bold">
-                          * Sube el comprobante de tu pago QR
-                        </p>
-                      )}
-                    </>
-                  )}
                 </div>
-              </div>
-            </div>
+              </form>
+            )}
 
-            {/* Order Items Snapshot */}
-            <div className="border-t-2 border-black pt-3">
-              <div className="flex justify-between items-center text-xs text-[#888] mb-2 font-bold">
-                <span>ARTÍCULOS A DESPACHAR ({items.length})</span>
-                {promoCode && <span className="text-[#c3f400]">PROMO {promoCode} (-{discountInfo?.type === 'percent' ? `${discountInfo.value}%` : `${discountInfo?.value} Bs./item`})</span>}
+            {step === 'processing' && (
+              <div className="p-16 text-center space-y-5">
+                <div className="w-12 h-12 border-2 border-[#E5E7EB] border-t-[#3B82F6] rounded-full animate-spin mx-auto" />
+                <h3 className="font-display text-2xl font-bold text-[#111111] uppercase">
+                  Procesando pedido
+                </h3>
+                <p className="text-xs text-[#8E939C]">
+                  Redirigiendo a WhatsApp para finalizar tu compra...
+                </p>
               </div>
-              <div className="max-h-24 overflow-y-auto space-y-1 pr-2">
-                {items.map((item, idx) => (
-                  <div key={idx} className="flex justify-between text-xs text-[#dcdcd4]">
-                    <span>
-                      {item.quantity}x {item.product.name} ({item.size})
-                    </span>
-                    <span className="font-bold">{formatPrice(item.price * item.quantity)}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Submit Action */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-              <div className="flex items-center gap-2 text-xs text-[#888] font-bold">
-                <ShieldCheck className="w-4 h-4 text-[#c3f400]" />
-                <span>ENCRIPTACIÓN 256-BIT SSL SEGURA</span>
-              </div>
-
-              <div className="flex gap-2 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="w-full sm:w-auto px-4 py-3.5 bg-black text-white font-mono font-bold text-sm uppercase border-3 border-[#333] hover:border-[#c3f400] transition-all neo-btn-press flex items-center justify-center"
-                >
-                  CANCELAR
-                </button>
-                <button
-                  type="submit"
-                  className="w-full sm:w-auto px-6 py-3.5 bg-[#c3f400] text-black font-mono font-bold text-sm uppercase border-3 border-black neo-shadow-white hover:bg-white transition-all neo-btn-press flex items-center justify-center gap-2"
-                >
-                  <span>CONFIRMAR ({formatPrice(grandTotal)})</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                </button>
-              </div>
-            </div>
-          </form>
-        )}
-
-        {/* STEP 2: PROCESSING */}
-        {step === 'processing' && (
-          <div className="p-16 text-center space-y-6">
-            <div className="w-16 h-16 border-4 border-black border-t-[#c3f400] rounded-full animate-spin mx-auto"></div>
-            <h3 className="text-2xl font-mono font-bold text-white uppercase">
-              PROCESANDO PEDIDO...
-            </h3>
-            <p className="text-xs text-[#888] max-w-sm mx-auto font-bold">
-              Redirigiendo a WhatsApp para finalizar tu compra...
-            </p>
-          </div>
-        )}
+            )}
           </motion.div>
         </div>
       )}

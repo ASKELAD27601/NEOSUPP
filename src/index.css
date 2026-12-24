@@ -2,234 +2,207 @@
 
 @layer base {
   :root {
-    --font-display: 'Space Grotesk', 'Space Mono', sans-serif;
-    --font-mono: 'Space Mono', monospace;
-    --font-heading: 'Syne', 'Space Grotesk', sans-serif;
-    --font-body: 'Space Mono', monospace;
+    --font-display: 'Barlow', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --editorial-bg: #FFFFFF;
+    --editorial-surface: #F8F9FA;
+    --editorial-ink: #111111;
+    --editorial-muted: #8E939C;
+    --editorial-watermark: #EAECEF;
+    --editorial-accent: #3B82F6;
+    --editorial-accent-hover: #2563EB;
+  }
+
+  html {
+    background-color: #FFFFFF;
+    color: #111111;
+    color-scheme: light;
+    scroll-behavior: smooth;
   }
 
   body {
     font-family: var(--font-body);
-    background-color: #0c0c0c;
-    color: #f4f4f0;
+    background-color: #FFFFFF;
+    color: #111111;
     letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.025em;
   }
 
-  .font-mono-code, .font-mono {
-    font-family: var(--font-mono);
-  }
-
-  .font-syne {
-    font-family: var(--font-heading);
+  .font-mono, .font-mono-code {
+    font-family: var(--font-body);
   }
 }
 
 /* ==========================================================================
-   NEO-BRUTALIST DESIGN SYSTEM UTILITIES
+   EDITORIAL MINIMALIST DESIGN UTILITIES
    ========================================================================== */
 
-/* Hard solid drop shadows */
-.neo-shadow-black {
-  box-shadow: 4px 4px 0px #000000;
+.editorial-blue-pill {
+  background-color: #3B82F6;
+  color: #FFFFFF;
+  border-radius: 9999px;
+  box-shadow: 0 14px 32px -4px rgba(59, 130, 246, 0.42), 0 4px 12px -2px rgba(59, 130, 246, 0.25);
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.neo-shadow-black-sm {
-  box-shadow: 2px 2px 0px #000000;
+.editorial-blue-pill:hover {
+  background-color: #2563EB;
+  box-shadow: 0 18px 36px -4px rgba(59, 130, 246, 0.5), 0 6px 14px -2px rgba(59, 130, 246, 0.3);
+  transform: translateY(-1px);
 }
 
-.neo-shadow-black-lg {
-  box-shadow: 6px 6px 0px #000000;
+.editorial-blue-pill:active {
+  transform: translateY(0px) scale(0.98);
 }
 
-.neo-shadow-lime {
-  box-shadow: 4px 4px 0px #c3f400;
+.editorial-black-fab {
+  background-color: #111111;
+  color: #FFFFFF;
+  border-radius: 9999px;
+  box-shadow: 0 10px 24px -4px rgba(17, 17, 17, 0.28);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
 }
 
-.neo-shadow-lime-lg {
-  box-shadow: 6px 6px 0px #c3f400;
+.editorial-black-fab:hover {
+  background-color: #262626;
+  transform: scale(1.06);
 }
 
-.neo-shadow-white {
-  box-shadow: 4px 4px 0px #ffffff;
+/* Realistic floor shadow under floating supplement tubs */
+.editorial-tub-shadow {
+  filter: drop-shadow(0 28px 34px rgba(17, 17, 17, 0.14)) drop-shadow(0 8px 12px rgba(17, 17, 17, 0.08));
 }
 
-.neo-shadow-red {
-  box-shadow: 4px 4px 0px #ff4757;
+.editorial-floor-oval {
+  background: radial-gradient(ellipse at center, rgba(17, 17, 17, 0.16) 0%, rgba(17, 17, 17, 0.05) 52%, transparent 75%);
+  filter: blur(8px);
 }
 
+.editorial-tub-reflection {
+  transform: scaleY(-0.32);
+  transform-origin: top center;
+  opacity: 0.14;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, transparent 80%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, transparent 80%);
+  pointer-events: none;
+  filter: blur(1px);
+}
+
+/* Giant vertical rotated background wordmark */
+.editorial-vertical-word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #EAECEF;
+  letter-spacing: 0.04em;
+  line-height: 0.85;
+  text-transform: uppercase;
+  user-select: none;
+  pointer-events: none;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Diagonal slanted dividers for comparison / carousel showcase */
+.diagonal-slice-left {
+  clip-path: polygon(0 0, 100% 0, 74% 100%, 0 100%);
+}
+
+.diagonal-slice-mid {
+  clip-path: polygon(26% 0, 100% 0, 74% 100%, 0 100%);
+}
+
+.diagonal-slice-right {
+  clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Hide scrollbars cleanly where needed */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle editorial scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8F9FA;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4D7DD;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+/* Legacy utility remapping so no dark brutalist artifacts remain */
+.neo-shadow-black,
+.neo-shadow-black-sm,
+.neo-shadow-black-lg,
+.neo-shadow-lime,
+.neo-shadow-lime-lg,
+.neo-shadow-white,
+.neo-shadow-red,
 .neo-shadow-cyan {
-  box-shadow: 4px 4px 0px #00f0ff;
+  box-shadow: 0 12px 32px -12px rgba(17, 17, 17, 0.08);
 }
 
-/* Neo-brutalist interactive tactile buttons & cards with smooth easing */
 .neo-btn-press {
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), 
-              background-color 0.18s ease, 
-              border-color 0.18s ease, 
-              color 0.18s ease;
-}
-
-.neo-btn-press:hover {
-  transform: translate(-2px, -2px);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.18s ease,
+              color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease;
 }
 
 .neo-btn-press:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px transparent !important;
+  transform: scale(0.98);
 }
 
-.neo-card-hover {
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1), 
-              border-color 0.2s ease;
-}
-
-.neo-card-hover:hover {
-  transform: translateY(-4px);
-}
-
-/* Neo-Brutalist Grid and Dot-Matrix Backgrounds */
-.neo-grid-bg {
-  background-size: 28px 28px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-}
-
-.neo-dots-bg {
-  background-image: radial-gradient(rgba(195, 244, 0, 0.18) 1.5px, transparent 1.5px);
-  background-size: 18px 18px;
-}
-
-.neo-dots-white {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.5px, transparent 1.5px);
-  background-size: 16px 16px;
-}
-
-/* Hazard Tape / Warning Stripes */
-.hazard-stripes {
-  background: repeating-linear-gradient(
-    45deg,
-    #c3f400,
-    #c3f400 12px,
-    #000000 12px,
-    #000000 24px
-  );
-}
-
-.hazard-stripes-subtle {
-  background: repeating-linear-gradient(
-    -45deg,
-    #181818,
-    #181818 10px,
-    #242424 10px,
-    #242424 20px
-  );
-}
-
-/* Neo Barcodes */
+.barcode-lime,
 .barcode-dark {
   background-image: repeating-linear-gradient(
     90deg,
-    #000000,
-    #000000 2px,
-    transparent 2px,
+    #111111,
+    #111111 1.5px,
+    transparent 1.5px,
     transparent 4px,
-    #000000 4px,
-    #000000 7px,
-    transparent 7px,
-    transparent 9px,
-    #000000 9px,
-    #000000 10px,
-    transparent 10px,
-    transparent 14px,
-    #000000 14px,
-    #000000 17px,
-    transparent 17px,
-    transparent 19px
-  );
-}
-
-.barcode-lime {
-  background-image: repeating-linear-gradient(
-    90deg,
-    #c3f400,
-    #c3f400 2px,
-    transparent 2px,
-    transparent 4px,
-    #c3f400 4px,
-    #c3f400 6px,
+    #111111 4px,
+    #111111 6px,
     transparent 6px,
-    transparent 9px,
-    #c3f400 9px,
-    #c3f400 12px,
-    transparent 12px,
-    transparent 15px,
-    #c3f400 15px,
-    #c3f400 16px,
-    transparent 16px,
-    transparent 18px
+    transparent 9px
   );
+  opacity: 0.16;
 }
 
-/* Infinite Marquee Animation */
-@keyframes neo-marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+.neo-dots-bg,
+.neo-dots-white,
+.neo-grid-bg {
+  background-image: none;
 }
 
-.animate-neo-marquee {
-  display: flex;
-  width: max-content;
-  animation: neo-marquee 22s linear infinite;
-}
-
-.animate-neo-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* Ticket Stub Notched Edges */
-.ticket-edge {
-  mask-image: radial-gradient(circle at 0 50%, transparent 10px, black 11px), radial-gradient(circle at 100% 50%, transparent 10px, black 11px);
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  mask-position: 0 0, 100% 0;
-  -webkit-mask-image: radial-gradient(circle at 0 50%, transparent 10px, black 11px), radial-gradient(circle at 100% 50%, transparent 10px, black 11px);
-  -webkit-mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: 0 0, 100% 0;
-}
-
-/* Custom Neo Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #000000;
-  border-left: 2px solid #222222;
-}
-::-webkit-scrollbar-thumb {
-  background: #c3f400;
-  border: 1px solid #000000;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #ffffff;
-}
-
-@keyframes custom-scale-pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(0.92); }
-  100% { transform: scale(1); }
-}
-
-.animate-custom-pulse {
-  animation: custom-scale-pulse 2s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

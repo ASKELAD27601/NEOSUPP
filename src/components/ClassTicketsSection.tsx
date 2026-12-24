@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CLASS_TICKETS, GENERAL_RULES } from '../data/products';
 import { ClassTicket } from '../types';
-import { Ticket, CreditCard, DollarSign, CheckCircle2, ChevronDown, ChevronUp, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Ticket, CreditCard, DollarSign, CheckCircle2, ChevronDown, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import TextAnimation from './TextAnimation';
 
@@ -18,47 +18,36 @@ export const ClassTicketsSection: React.FC<ClassTicketsSectionProps> = ({
   const [selectedTicketId, setSelectedTicketId] = useState<string>('ticket-20');
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-8 space-y-12 font-mono">
-      {/* Neo-Brutalist Header Banner */}
-      <div className="bg-[#121212] border-3 border-black p-6 md:p-10 neo-shadow-lime-lg relative overflow-hidden">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 bg-[#ff4757] text-white font-bold text-xs px-3 py-1 uppercase border-2 border-black shadow-[2px_2px_0px_#000]">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>PASES OFICIALES DE ENTRENAMIENTO &amp; DANZA</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-mono font-bold text-white uppercase tracking-tight leading-none">
-              <TextAnimation divideBy="word">CLASS TICKETS</TextAnimation> <span className="text-[#c3f400]">[SDC]</span>
-            </h1>
-
-            <p className="text-xs sm:text-sm text-[#d4d4cc] leading-relaxed">
-              Pases de acceso oficial a clases maestras de fuerza, calistenia, movilidad y baile urbano en SDC Studio en colaboración con NEOSUPP <span className="text-[10px] text-[#c3f400]">BY NEO NUTRITION</span>. Acceso con QR digital inmediato en tu dispositivo.
-            </p>
-          </div>
-
-          {/* QR Instant Pass Indicator */}
-          <div className="bg-black border-2 border-[#c3f400] p-4 flex items-center gap-4 shadow-[4px_4px_0px_#ffffff]">
-            <Ticket className="w-8 h-8 text-[#c3f400] shrink-0" />
-            <div>
-              <span className="text-[10px] text-[#888] block uppercase font-bold">EMISIÓN INMEDIATA</span>
-              <span className="text-sm font-bold text-white uppercase">QR DIGITAL PASS AL CHECKOUT</span>
-            </div>
-          </div>
-        </div>
+    <div className="relative w-full bg-white text-[#111111] overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="editorial-vertical-word absolute left-4 md:left-[8%] top-28 text-[96px] md:text-[170px] z-0 opacity-75"
+      >
+        PASSES
       </div>
 
-      {/* TICKET STUBS GRID */}
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#2b2b2b] pb-3">
-          <div className="text-xs text-[#c3f400] uppercase font-bold tracking-widest flex items-center gap-2">
-            <span className="w-2 h-2 bg-[#c3f400]"></span>
-            <span>ELIGE TU PACK DE SESIONES SDC</span>
+      <div className="relative z-10 max-w-[1320px] mx-auto px-5 md:px-10 py-14 md:py-20 space-y-16">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8E939C] block">
+              Pases oficiales · SDC Studio
+            </span>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#111111] uppercase tracking-tight">
+              <TextAnimation divideBy="word">Class Tickets</TextAnimation>
+            </h1>
+            <p className="text-sm text-[#525866] leading-relaxed">
+              Pases de acceso a clases maestras de fuerza, calistenia, movilidad y baile urbano en SDC Studio. Emisión instantánea con QR digital.
+            </p>
           </div>
-          <span className="text-xs text-[#888] font-bold">[INCLUYE LOCKER &amp; BEBIDA HIDRATANTE NEO]</span>
+          <div className="flex items-center gap-3 bg-[#F8F9FA] rounded-full px-5 py-3 text-xs text-[#111111] shrink-0 w-fit">
+            <Ticket className="w-4 h-4 text-[#3B82F6]" />
+            <span className="font-medium">QR digital instantáneo al confirmar</span>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Ticket Cards */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {CLASS_TICKETS.map((ticket) => {
             const isPopular = ticket.isPopular;
             const isSelected = selectedTicketId === ticket.id;
@@ -67,210 +56,168 @@ export const ClassTicketsSection: React.FC<ClassTicketsSectionProps> = ({
               <div
                 key={ticket.id}
                 onClick={() => setSelectedTicketId(ticket.id)}
-                className={`relative flex flex-col justify-between border-3 border-black ticket-edge transition-all cursor-pointer overflow-hidden ${
+                className={`rounded-[26px] p-7 flex flex-col justify-between gap-6 transition-all cursor-pointer border ${
                   isPopular
-                    ? 'bg-[#c3f400] text-black shadow-[6px_6px_0px_#ffffff] scale-[1.02]'
+                    ? 'bg-[#111111] text-white border-[#111111] shadow-[0_24px_50px_rgba(17,17,17,0.18)]'
                     : isSelected
-                    ? 'bg-[#181818] text-white shadow-[5px_5px_0px_#c3f400] border-[#c3f400]'
-                    : 'bg-[#121212] text-white shadow-[4px_4px_0px_#000000] hover:shadow-[5px_5px_0px_#c3f400]'
+                    ? 'bg-[#F8F9FA] text-[#111111] border-[#111111]'
+                    : 'bg-[#F8F9FA] text-[#111111] border-transparent hover:border-[#D4D7DD]'
                 }`}
               >
-                {/* Punch Notches */}
-                <div className="absolute top-1/3 -left-3 w-5 h-5 bg-[#0c0c0c] border border-black rounded-full"></div>
-                <div className="absolute top-1/3 -right-3 w-5 h-5 bg-[#0c0c0c] border border-black rounded-full"></div>
-
-                {isPopular && (
-                  <div className="bg-black text-[#c3f400] text-[10px] font-bold py-1 px-3 text-center uppercase tracking-widest border-b-2 border-black">
-                    ★ PACK MÁS SOLICITADO
-                  </div>
-                )}
-
-                {/* Top Section */}
-                <div className="p-5 border-b-2 border-dashed border-black/30 space-y-3">
-                  <div className="flex justify-between items-start text-xs font-bold uppercase">
-                    <span className={isPopular ? 'text-black' : 'text-[#c3f400]'}>
-                      SEASON PASS
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center text-[10px] uppercase tracking-[0.18em] font-semibold">
+                    <span className={isPopular ? 'text-[#3B82F6]' : 'text-[#8E939C]'}>
+                      {isPopular ? 'Más popular' : 'Season Pass'}
                     </span>
-                    <span className={isPopular ? 'text-black/70' : 'text-[#777]'}>
-                      #SDC-{ticket.classesCount}
+                    <span className={isPopular ? 'text-white/40' : 'text-[#B5B9C0]'}>
+                      {ticket.classesCount} clases
                     </span>
                   </div>
 
-                  <div className="text-center py-2">
-                    <div className={`text-4xl md:text-5xl font-mono font-bold uppercase ${isPopular ? 'text-black' : 'text-white'}`}>
-                      {ticket.title}
-                    </div>
+                  <div className="font-display text-3xl font-bold uppercase tracking-tight">
+                    {ticket.title}
                   </div>
 
-                  {/* Barcode Stamp */}
-                  <div className="pt-1">
-                    <div className={`h-7 w-full ${isPopular ? 'barcode-dark opacity-60' : 'barcode-lime opacity-70'}`}></div>
-                    <div className={`text-[9px] text-center mt-1 font-bold ${isPopular ? 'text-black/80' : 'text-[#888]'}`}>
-                      VALID 2026 // SDC-TKT-0{ticket.classesCount}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Features & Price */}
-                <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
-                  <ul className="space-y-2 text-xs">
+                  <ul className="space-y-2.5 text-xs pt-2">
                     {ticket.features.map((feat, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <CheckCircle2
                           className={`w-4 h-4 shrink-0 mt-0.5 ${
-                            isPopular ? 'text-black stroke-[2.5]' : 'text-[#c3f400]'
+                            isPopular ? 'text-[#3B82F6]' : 'text-[#111111]'
                           }`}
                         />
-                        <span className={`font-bold ${isPopular ? 'text-black' : 'text-[#dcdcd4]'}`}>
+                        <span className={isPopular ? 'text-white/80' : 'text-[#525866]'}>
                           {feat}
                         </span>
                       </li>
                     ))}
                   </ul>
+                </div>
 
-                  <div className="pt-3 border-t-2 border-black/20">
-                    <div className="flex justify-between items-baseline mb-3">
-                      <span className={`text-[10px] uppercase font-bold ${isPopular ? 'text-black/70' : 'text-[#888]'}`}>
-                        INVERSIÓN
-                      </span>
-                      <span className={`text-3xl font-mono font-bold ${isPopular ? 'text-black' : 'text-white'}`}>
-                        {ticket.price.toLocaleString('es-ES')} {ticket.currency}
-                      </span>
-                    </div>
-
-                    <div className="space-y-2">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onInstantBuyTicket(ticket);
-                        }}
-                        className={`w-full py-2.5 font-mono font-bold text-xs uppercase border-2 border-black transition-all neo-btn-press flex items-center justify-center gap-1.5 ${
-                          isPopular
-                            ? 'bg-black text-white hover:bg-white hover:text-black shadow-[2px_2px_0px_#ffffff]'
-                            : 'bg-[#c3f400] text-black hover:bg-white shadow-[2px_2px_0px_#ffffff]'
-                        }`}
-                      >
-                        <span>COMPRAR PASE</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onAddTicketToCart(ticket);
-                        }}
-                        className={`w-full py-2 font-mono font-bold text-[11px] uppercase border-2 transition-colors ${
-                          isPopular
-                            ? 'border-black text-black hover:bg-black hover:text-white'
-                            : 'border-[#333] text-[#aaa] hover:border-white hover:text-white'
-                        }`}
-                      >
-                        + AÑADIR AL CARRO
-                      </button>
-                    </div>
+                <div className={`pt-5 border-t space-y-3 ${isPopular ? 'border-white/10' : 'border-[#E5E7EB]'}`}>
+                  <div className="font-display text-3xl font-bold tabular-nums">
+                    {ticket.price.toLocaleString('es-ES')} {ticket.currency}
                   </div>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onInstantBuyTicket(ticket);
+                    }}
+                    className="editorial-blue-pill w-full py-3 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Comprar pase</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onAddTicketToCart(ticket);
+                    }}
+                    className={`w-full py-2 text-xs font-medium transition-colors cursor-pointer ${
+                      isPopular
+                        ? 'text-white/65 hover:text-white'
+                        : 'text-[#6B7280] hover:text-[#111111]'
+                    }`}
+                  >
+                    + Añadir al carrito
+                  </button>
                 </div>
               </div>
             );
           })}
-        </div>
-      </section>
+        </section>
 
-      {/* PAYMENT METHODS */}
-      <section className="bg-[#141414] border-3 border-black p-6 md:p-8 neo-shadow-white space-y-5">
-        <div className="inline-block bg-[#c3f400] text-black px-3 py-1 text-xs font-bold uppercase border border-black">
-          MÉTODOS DE PAGO DISPONIBLES //
-        </div>
-
-        <p className="text-sm font-bold text-white uppercase">
-          ACEPTAMOS PAGO EN EFECTIVO DIRECTAMENTE EN RECEPCIÓN DEL ESTUDIO O MEDIANTE TARJETAS BANCARIAS EN EL CHECKOUT.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <div className="bg-black border-2 border-[#333] p-4 flex items-center gap-3">
-            <DollarSign className="w-6 h-6 text-[#c3f400]" />
+        {/* Payment methods */}
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-[#EFEFEF] pt-12">
+          <div className="flex items-center gap-4">
+            <div className="w-11 h-11 rounded-full bg-[#F8F9FA] flex items-center justify-center shrink-0">
+              <DollarSign className="w-5 h-5 text-[#111111]" />
+            </div>
             <div>
-              <div className="text-sm font-bold text-white">EFECTIVO EN ESTUDIO</div>
-              <div className="text-[10px] text-[#888]">Pago presencial al ingresar</div>
+              <div className="text-xs font-bold uppercase tracking-wider">Efectivo en estudio</div>
+              <div className="text-xs text-[#8E939C]">Pago presencial al ingresar</div>
             </div>
           </div>
 
-          <div className="bg-black border-2 border-[#333] p-4 flex items-center gap-3">
-            <CreditCard className="w-6 h-6 text-[#c3f400]" />
+          <div className="flex items-center gap-4">
+            <div className="w-11 h-11 rounded-full bg-[#F8F9FA] flex items-center justify-center shrink-0">
+              <CreditCard className="w-5 h-5 text-[#111111]" />
+            </div>
             <div>
-              <div className="text-sm font-bold text-white">TARJETAS CRÉDITO/DÉBITO</div>
-              <div className="text-[10px] text-[#888]">Visa, Mastercard, AMEX</div>
+              <div className="text-xs font-bold uppercase tracking-wider">Tarjetas / QR</div>
+              <div className="text-xs text-[#8E939C]">Visa, Mastercard, QR directo</div>
             </div>
           </div>
 
-          <div className="bg-black border-2 border-[#333] p-4 flex items-center gap-3">
-            <Ticket className="w-6 h-6 text-[#c3f400]" />
+          <div className="flex items-center gap-4">
+            <div className="w-11 h-11 rounded-full bg-[#F8F9FA] flex items-center justify-center shrink-0">
+              <Ticket className="w-5 h-5 text-[#3B82F6]" />
+            </div>
             <div>
-              <div className="text-sm font-bold text-white">PAGO DIGITAL ONLINE</div>
-              <div className="text-[10px] text-[#888]">Checkout encriptado 256-bit</div>
+              <div className="text-xs font-bold uppercase tracking-wider">Acceso digital</div>
+              <div className="text-xs text-[#8E939C]">Confirmación inmediata</div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* GENERAL RULES */}
-      <section className="space-y-4">
-        <div className="inline-block bg-[#ff4757] text-white px-3 py-1 text-xs font-bold uppercase border-2 border-black">
-          REGLAMENTO GENERAL SDC //
-        </div>
+        {/* General rules */}
+        <section className="space-y-6">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#111111]">
+            Reglamento general
+          </h2>
 
-        <div className="border-3 border-black divide-y-2 divide-black bg-[#121212] neo-shadow-lime">
-          {GENERAL_RULES.map((rule, index) => {
-            const isOpen = expandedRule === rule.id;
-            return (
-              <div key={rule.id}>
-                <button
-                  onClick={() => setExpandedRule(isOpen ? null : rule.id)}
-                  className={`w-full p-4 text-left flex items-center justify-between transition-colors ${
-                    isOpen ? 'bg-[#1e1e1e] text-[#c3f400]' : 'hover:bg-[#181818] text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="bg-black text-[#c3f400] text-xs font-bold px-2 py-0.5 border border-[#333]">
-                      0{index + 1}
-                    </span>
-                    <span className="text-sm sm:text-base font-bold uppercase tracking-wide">
-                      {rule.title}
-                    </span>
-                  </div>
+          <div className="divide-y divide-[#EFEFEF] border-t border-b border-[#EFEFEF]">
+            {GENERAL_RULES.map((rule, index) => {
+              const isOpen = expandedRule === rule.id;
+              return (
+                <div key={rule.id}>
+                  <button
+                    onClick={() => setExpandedRule(isOpen ? null : rule.id)}
+                    className="w-full py-5 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-4">
+                      <span className="text-xs font-semibold text-[#B5B9C0] tabular-nums">
+                        0{index + 1}
+                      </span>
+                      <span className="text-sm font-bold uppercase tracking-wide text-[#111111]">
+                        {rule.title}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#8E939C] transition-transform shrink-0 ${
+                        isOpen ? 'rotate-180 text-[#111111]' : ''
+                      }`}
+                    />
+                  </button>
 
-                  {isOpen ? (
-                    <ChevronUp className="w-5 h-5 text-[#c3f400]" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-[#888]" />
-                  )}
-                </button>
-
-                <AnimatePresence>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      className="overflow-hidden border-t border-[#2a2a2a]"
-                    >
-                      <div className="p-5 bg-black text-xs sm:text-sm text-[#d4d4cc] leading-relaxed space-y-2">
-                        <p>{rule.content}</p>
-                        {rule.highlight && (
-                          <div className="p-3 bg-[#2a0e12] border-l-3 border-[#ff4757] text-xs text-[#ffcdd2] font-bold">
-                            * IMPORTANTE: Cancelaciones con menos de 3 horas de antelación se contabilizan como sesión consumida.
-                          </div>
-                        )}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+                  <AnimatePresence>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pb-5 pl-8 text-xs sm:text-sm text-[#525866] leading-relaxed space-y-2">
+                          <p>{rule.content}</p>
+                          {rule.highlight && (
+                            <p className="text-xs text-[#991B1B] font-medium">
+                              Importante: cancelaciones con menos de 3 horas de antelación se contabilizan como sesión consumida.
+                            </p>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
     </div>
   );
 };

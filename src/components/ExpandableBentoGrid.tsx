@@ -3,7 +3,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useOutsideClick } from '@/hooks/use-outside-click'
-import { X, ExternalLink, ArrowRight } from 'lucide-react'
+import { X, ArrowRight } from 'lucide-react'
 
 export interface BentoItem {
     id: string | number
@@ -57,104 +57,86 @@ export default function ExpandableBentoGrid({ items, className = '' }: BentoGrid
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/80 backdrop-blur-md h-full w-full z-[10000]"
+                        className="fixed inset-0 bg-black/30 backdrop-blur-[3px] h-full w-full z-[10000]"
                     />
                 )}
             </AnimatePresence>
             <AnimatePresence>
                 {activeItem ? (
-                    <div className="fixed inset-0 top-0 sm:top-12 grid place-items-center z-[10001] p-3 sm:p-6 overflow-y-auto">
+                    <div className="fixed inset-0 grid place-items-center z-[10001] p-4 sm:p-6 overflow-y-auto">
                         <motion.button
                             key={`button-${activeItem.title}-${id}`}
                             layout
-                            initial={{ opacity: 0, scale: 0.8 }}
+                            initial={{ opacity: 0, scale: 0.85 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                            className="flex absolute top-4 right-4 md:right-10 items-center justify-center bg-black/90 hover:bg-[#c3f400] text-[#c3f400] hover:text-black border-2 border-[#c3f400] rounded-full h-9 w-9 z-30 cursor-pointer shadow-[3px_3px_0px_#000] transition-colors"
+                            className="flex fixed top-5 right-5 items-center justify-center bg-[#111111] hover:bg-[#3B82F6] text-white rounded-full h-10 w-10 z-30 cursor-pointer shadow-lg transition-colors"
                             onClick={() => setActive(null)}
                             aria-label="Cerrar modal"
                         >
-                            <X className="h-5 w-5" />
+                            <X className="h-4 w-4" />
                         </motion.button>
 
                         <motion.div
                             layoutId={`card-${activeItem.title}-${id}`}
                             ref={ref}
-                            className="w-full max-w-[560px] h-fit max-h-[92vh] flex flex-col bg-[#141414] border-3 border-[#c3f400] text-white rounded-2xl md:rounded-3xl overflow-hidden shadow-[8px_8px_0px_#000000]"
+                            className="w-full max-w-[540px] h-fit max-h-[90vh] flex flex-col bg-white text-[#111111] rounded-[28px] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.2)]"
                         >
                             <motion.div layoutId={`image-${activeItem.title}-${id}`}>
-                                <div className="w-full h-48 sm:h-60 bg-[#0a0a0a] flex items-center justify-center p-4 border-b-2 border-[#2b2b2b] relative overflow-hidden neo-dots-bg">
-                                    <div className="absolute top-2 left-3 font-mono text-[9px] text-[#555] uppercase tracking-wider">
-                                        EXPANDED PREVIEW // SYSTEM ACTIVE
-                                    </div>
+                                <div className="w-full h-56 sm:h-64 bg-[#F8F9FA] flex items-center justify-center p-6 relative overflow-hidden">
                                     {activeItem.image ? (
                                         <img
                                             src={activeItem.image}
                                             alt={activeItem.title}
-                                            className="max-h-full max-w-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)]"
+                                            className="max-h-full max-w-full object-contain editorial-tub-shadow"
                                         />
                                     ) : activeItem.icon ? (
-                                        <div className="scale-[2] text-[#c3f400] flex items-center justify-center">
+                                        <div className="scale-[1.8] text-[#111111] flex items-center justify-center">
                                             {activeItem.icon}
                                         </div>
-                                    ) : (
-                                        <div className="w-full h-full bg-[#1c1c1c]" />
-                                    )}
+                                    ) : null}
                                 </div>
                             </motion.div>
 
                             <div className="flex flex-col flex-1 overflow-hidden">
-                                <div className="flex justify-between p-4 sm:p-5 items-center gap-3 border-b border-[#262626] bg-[#1a1a1a]">
+                                <div className="flex justify-between p-6 items-center gap-4 border-b border-[#F0F1F3]">
                                     <div className="flex-1 min-w-0">
                                         <motion.h3
                                             layoutId={`title-${activeItem.title}-${id}`}
-                                            className="font-bold text-white text-lg sm:text-xl font-mono uppercase tracking-tight truncate"
+                                            className="font-display font-bold text-[#111111] text-xl uppercase tracking-tight truncate"
                                         >
                                             {activeItem.title}
                                         </motion.h3>
                                         <motion.p
                                             layoutId={`description-${activeItem.title}-${id}`}
-                                            className="text-[#a0a09a] text-xs sm:text-sm text-balance mt-0.5 line-clamp-1"
+                                            className="text-[#8E939C] text-xs mt-1 truncate"
                                         >
                                             {activeItem.description || activeItem.subtitle}
                                         </motion.p>
                                     </div>
 
-                                    {activeItem.onAction ? (
+                                    {activeItem.onAction && (
                                         <motion.button
                                             layoutId={`button-${activeItem.title}-${id}`}
                                             onClick={() => {
                                                 activeItem.onAction?.()
                                                 setActive(null)
                                             }}
-                                            className="px-4 py-2 text-xs sm:text-sm rounded-xl font-bold bg-[#c3f400] text-black hover:bg-[#b0dc00] transition-colors border-2 border-black shadow-[2px_2px_0px_#000] shrink-0 font-mono uppercase flex items-center gap-1.5 cursor-pointer"
+                                            className="editorial-blue-pill px-6 py-2.5 text-xs font-semibold shrink-0 flex items-center gap-1.5 cursor-pointer"
                                         >
-                                            <span>{activeItem.actionText || 'Ver Detalle'}</span>
+                                            <span>{activeItem.actionText || 'More'}</span>
                                             <ArrowRight className="w-3.5 h-3.5" />
                                         </motion.button>
-                                    ) : (
-                                        <motion.a
-                                            layoutId={`button-${activeItem.title}-${id}`}
-                                            href="#"
-                                            onClick={(e) => {
-                                                e.preventDefault()
-                                                setActive(null)
-                                            }}
-                                            className="px-4 py-2 text-xs sm:text-sm rounded-xl font-bold bg-[#c3f400] text-black hover:bg-[#b0dc00] transition-colors border-2 border-black shadow-[2px_2px_0px_#000] shrink-0 font-mono uppercase flex items-center gap-1.5"
-                                        >
-                                            <span>{activeItem.actionText || 'Visit'}</span>
-                                            <ExternalLink className="w-3.5 h-3.5" />
-                                        </motion.a>
                                     )}
                                 </div>
 
-                                <div className="p-4 sm:p-5 flex-1 overflow-y-auto max-h-[280px] custom-scrollbar">
+                                <div className="p-6 flex-1 overflow-y-auto max-h-[300px]">
                                     <motion.div
                                         layout
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0 }}
-                                        className="text-[#cccccc] text-xs sm:text-sm leading-relaxed flex flex-col gap-3"
+                                        className="text-[#525866] text-xs sm:text-sm leading-relaxed flex flex-col gap-3"
                                     >
                                         {activeItem.content}
                                     </motion.div>
@@ -165,48 +147,46 @@ export default function ExpandableBentoGrid({ items, className = '' }: BentoGrid
                 ) : null}
             </AnimatePresence>
 
-            <ul className="max-w-6xl mx-auto w-full gap-3 sm:gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch">
+            <ul className="w-full gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch">
                 {items.map((item) => (
                     <motion.div
                         layoutId={`card-${item.title}-${id}`}
                         key={item.id}
                         onClick={() => setActive(item)}
-                        className={`p-4 flex flex-col sm:flex-row justify-between items-center hover:bg-[#1a1a1a] rounded-xl cursor-pointer bg-[#141414] border-2 border-[#2b2b2b] hover:border-[#c3f400] transition-all duration-200 shadow-[4px_4px_0px_#000000] hover:shadow-[5px_5px_0px_#c3f400] hover:-translate-y-0.5 ${item.className || ''}`}
+                        className={`p-4 flex items-center hover:bg-[#F1F3F5] rounded-[22px] cursor-pointer bg-[#F8F9FA] transition-colors duration-200 ${item.className || ''}`}
                     >
-                        <div className="flex gap-3.5 flex-row items-center w-full">
+                        <div className="flex gap-4 flex-row items-center w-full">
                             <motion.div layoutId={`image-${item.title}-${id}`} className="shrink-0">
-                                <div className="h-16 w-16 sm:h-18 sm:w-18 rounded-lg bg-[#0d0d0d] border border-[#333] flex items-center justify-center text-[#c3f400] p-1.5 overflow-hidden">
+                                <div className="h-20 w-20 rounded-2xl bg-white flex items-center justify-center p-2 overflow-hidden">
                                     {item.image ? (
                                         <img
                                             src={item.image}
                                             alt={item.title}
-                                            className="max-h-full max-w-full object-contain filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]"
+                                            className="max-h-full max-w-full object-contain"
                                         />
                                     ) : item.icon ? (
-                                        <div className="text-[#c3f400] flex items-center justify-center">
+                                        <div className="text-[#111111] flex items-center justify-center">
                                             {item.icon}
                                         </div>
-                                    ) : (
-                                        <div className="w-full h-full bg-[#222]" />
-                                    )}
+                                    ) : null}
                                 </div>
                             </motion.div>
                             <div className="flex-1 min-w-0">
                                 <motion.h3
                                     layoutId={`title-${item.title}-${id}`}
-                                    className="font-bold text-white text-sm sm:text-base text-left font-mono uppercase truncate"
+                                    className="font-display font-bold text-[#111111] text-base text-left uppercase truncate"
                                 >
                                     {item.title}
                                 </motion.h3>
                                 <motion.p
                                     layoutId={`description-${item.title}-${id}`}
-                                    className="text-[#888880] text-left text-xs line-clamp-2 mt-1 leading-snug"
+                                    className="text-[#8E939C] text-left text-xs line-clamp-1 mt-1"
                                 >
                                     {item.subtitle || item.description}
                                 </motion.p>
-                                <div className="mt-2 flex items-center gap-1.5 text-[10px] font-mono font-bold text-[#c3f400]">
-                                    <span>EXPANDIR DETALLE</span>
-                                    <ArrowRight className="w-2.5 h-2.5" />
+                                <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3B82F6]">
+                                    <span>Ver detalle</span>
+                                    <ArrowRight className="w-3 h-3" />
                                 </div>
                             </div>
                         </div>

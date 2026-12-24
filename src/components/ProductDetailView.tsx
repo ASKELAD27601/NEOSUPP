@@ -1,24 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
-  ArrowRight,
-  Bolt,
-  Dumbbell,
-  Clock,
-  Droplets,
-  AlertTriangle,
-  ChevronRight,
-  ChevronDown,
-  Star,
   Plus,
   Minus,
   Check,
-  Sparkles,
-  ShieldCheck,
-  Package,
-  Layers,
-  Zap,
-  Flame,
-  CheckCircle2
+  ChevronDown,
+  SlidersHorizontal,
+  X,
+  Droplets,
+  Clock,
+  AlertTriangle,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Product } from '../types';
@@ -31,6 +21,22 @@ interface ProductDetailViewProps {
   onAddToCart: (product: Product, flavor: string, size: string, quantity: number) => void;
   onBuyNow: (product: Product, flavor: string, size: string, quantity: number) => void;
 }
+
+const CATEGORY_BIG_WORD: Record<string, string> = {
+  creatine: 'CREATINE',
+  'creatine-flavored': 'CREATINE',
+  isolate: 'PROTEIN',
+  protein: 'PROTEIN',
+  blend: 'PROTEIN',
+  'pre-workout': 'PREWORK',
+  combo: 'COMBO',
+  accessories: 'GEAR',
+  snacks: 'SNACKS',
+  sauces: 'SAUCE',
+  wellness: 'HEALTH',
+  burners: 'BURN',
+  diuretics: 'PURE',
+};
 
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   product,
@@ -48,20 +54,29 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   const [quantity, setQuantity] = useState<number>(1);
   const [showNutrition, setShowNutrition] = useState<boolean>(false);
   const [showShipping, setShowShipping] = useState<boolean>(false);
+  const [infoModalOpen, setInfoModalOpen] = useState<boolean>(false);
   const [addedToast, setAddedToast] = useState<boolean>(false);
 
+  const activeThumbRef = useRef<HTMLButtonElement>(null);
+
   // Sync state if product changes
-  React.useEffect(() => {
+  useEffect(() => {
     setSelectedFlavor(product.flavors?.[0] || product.currentFlavor || 'DEFAULT');
     setSelectedSize(product.sizes?.[0] || product.currentSize || 'STANDARD');
     setQuantity(1);
     setShowNutrition(false);
+    setInfoModalOpen(false);
+    activeThumbRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
   }, [product.id]);
 
   const handleAddToCart = () => {
     onAddToCart(product, selectedFlavor, selectedSize, quantity);
     setAddedToast(true);
-    setTimeout(() => setAddedToast(false), 2500);
+    setTimeout(() => setAddedToast(false), 2200);
   };
 
   const handleBuyNow = () => {
@@ -79,627 +94,602 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     product.sizeImages?.[selectedSize] ||
     product.image;
 
-  const currentNetWt =
-    currentSizeSpec?.netWt ||
-    currentFlavorTheme?.netWt ||
-    (product.category === 'creatine'
-      ? 'NET WT 150g (30 SERVINGS)'
-      : 'NET WT 2 LBS (29 SERVINGS)');
+  const activeIndex = Math.max(
+    0,
+    allProducts.findIndex((p) => p.id === product.id)
+  );
+  const watermarkWord = CATEGORY_BIG_WORD[product.category] || 'NEOSUPP';
 
-  const isHardcore = product.isHardcore || product.level === 'AVANZADO';
+  const formatMoney = (val: number) =>
+    product.currency === 'Bs.' ? `${val} ${product.currency}` : `${product.currency}${val.toFixed(0)}`;
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-8 space-y-10 font-mono">
-      {/* High-Stim Warning Banner (Neo-Brutalist Style) */}
-      {isHardcore && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24 }}
-          className="bg-[#ff4757] text-black border-3 border-black p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-[4px_4px_0px_#ffffff]"
+    <div className="w-full bg-white text-[#111111]">
+      {/* ================================================================
+          MAIN EDITORIAL PRODUCT STAGE (Exact reference aesthetic)
+         ================================================================ */}
+      <section className="relative w-full min-h-[calc(100vh-80px)] flex flex-col justify-between overflow-hidden bg-white">
+        {/* Giant vertical ultra-light gray background word */}
+        <div
+          aria-hidden="true"
+          className="editorial-vertical-word absolute left-2 sm:left-10 md:left-[12%] top-1/2 -translate-y-1/2 text-[96px] sm:text-[148px] md:text-[190px] z-0 opacity-90"
         >
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-black text-[#ff4757] border-2 border-black">
-              <AlertTriangle className="w-6 h-6 animate-bounce" />
-            </div>
-            <div>
-              <span className="text-xs font-bold uppercase tracking-widest block text-black">
-                [ PROTOCOLO ALTA INTENSIDAD // HIGH-STIM FORMULA ]
-              </span>
-              <p className="text-xs font-bold text-black/90">
-                {product.warningBanner ||
-                  'Fórmula con 400mg de estimulantes activos y 8g de Citrulina. Solo para atletas experimentados.'}
-              </p>
-            </div>
-          </div>
-          <span className="text-xs bg-black text-white px-3 py-1.5 border-2 border-black font-bold uppercase whitespace-nowrap shadow-[2px_2px_0px_#000]">
-            DOSIS COMPLETA REAL
-          </span>
-        </motion.div>
-      )}
-
-      {/* Navigation Breadcrumb Bar */}
-      <motion.div
-        initial={{ opacity: 0, y: -6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2 }}
-        className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#2b2b2b] pb-4"
-      >
-        <div className="flex items-center gap-2 text-xs text-[#a0a09a] w-full">
-          <button 
-            onClick={() => onSelectProduct(null)}
-            className="flex items-center gap-1 hover:text-white transition-colors bg-[#181818] border border-[#333] px-2 py-0.5 hover:border-[#c3f400] mr-2 text-white font-bold neo-shadow-black"
-          >
-            ← CATÁLOGO
-          </button>
-          <span className="text-[#c3f400] font-bold uppercase hidden sm:inline">{product.brand || 'NEOSUPP'}</span>
-          <span className="hidden sm:inline">/</span>
-          <span className="text-white uppercase hidden sm:inline">{product.category}</span>
-          <span className="hidden sm:inline">/</span>
-          <span className="text-white font-bold bg-[#1e1e1e] px-2 py-0.5 border border-[#444] truncate">
-            {product.name}
-          </span>
+          {watermarkWord}
         </div>
-      </motion.div>
 
-      {/* Main Grid: Product Stage (Left) & Controls (Right) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* LEFT COLUMN: Visual Presentation Stage */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-6 flex flex-col gap-6"
-        >
-          {/* Main Visual Box */}
-          <div
-            className="relative bg-[#111111] border-3 p-8 md:p-12 flex flex-col items-center justify-center overflow-hidden neo-shadow-lime-lg"
-            style={{
-              borderColor: currentFlavorTheme?.color || (isHardcore ? '#ff4757' : '#c3f400'),
-            }}
-          >
-            {/* Hard Corner Brackets */}
-            <div className="absolute top-0 left-0 w-5 h-5 bg-[#c3f400] border-b-2 border-r-2 border-black"></div>
-            <div className="absolute top-0 right-0 w-5 h-5 bg-[#c3f400] border-b-2 border-l-2 border-black"></div>
-            <div className="absolute bottom-0 left-0 w-5 h-5 bg-[#c3f400] border-t-2 border-r-2 border-black"></div>
-            <div className="absolute bottom-0 right-0 w-5 h-5 bg-[#c3f400] border-t-2 border-l-2 border-black"></div>
-
-            {/* Top Badges */}
-            <div className="absolute top-4 left-4 z-20 flex flex-col gap-2">
-              {currentSizeSpec?.badge ? (
-                <div className="bg-[#c3f400] text-black font-mono text-xs font-bold px-3 py-1 uppercase border-2 border-black shadow-[3px_3px_0px_#000000]">
-                  {currentSizeSpec.badge}
-                </div>
-              ) : product.badge ? (
-                <div className="bg-[#c3f400] text-black font-mono text-xs font-bold px-3 py-1 uppercase border-2 border-black shadow-[3px_3px_0px_#000000]">
-                  ★ {product.badge}
-                </div>
-              ) : null}
-              {currentFlavorTheme?.tag && (
-                <div
-                  className="text-white font-mono text-[10px] font-bold px-2 py-0.5 uppercase border border-black shadow-[2px_2px_0px_#000]"
-                  style={{
-                    backgroundColor: currentFlavorTheme.accentBg || '#1e1e1e',
-                  }}
-                >
-                  {currentFlavorTheme.tag}
-                </div>
-              )}
-            </div>
-
-            {/* Product Centerpiece */}
-            <div className={`relative z-10 w-full max-w-[420px] aspect-square flex items-center justify-center my-2 sm:my-4 ${product.category === 'combo' && product.secondaryImage && !product.tertiaryImage ? 'gap-4' : ''}`}>
-              <motion.img
-                key={activeProductImage}
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: 'spring', stiffness: 280, damping: 22, delay: 0.05 }}
-                src={activeProductImage}
-                alt={`${product.name} - ${selectedSize || selectedFlavor}`}
-                className={`
-                  ${product.category === 'combo' && product.secondaryImage && !product.tertiaryImage ? 'w-1/2' : ''}
-                  ${product.category === 'combo' && product.tertiaryImage ? 'w-[55%] z-30' : ''}
-                  ${!product.secondaryImage && !product.tertiaryImage ? 'w-full' : ''}
-                  h-full object-contain filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.95)] transform transition-all duration-300 hover:scale-105
-                `}
-              />
-              {product.category === 'combo' && product.secondaryImage && (
-                <motion.img
-                  key={product.secondaryImage}
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 280, damping: 22, delay: 0.08 }}
-                  src={product.secondaryImage}
-                  alt="Extra product"
-                  className={`
-                    ${product.category === 'combo' && product.tertiaryImage ? 'w-[35%] -ml-12 z-20 scale-95' : 'w-1/2'}
-                    h-full object-contain filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.95)] transform transition-all duration-300 hover:scale-105
-                  `}
-                />
-              )}
-              {product.category === 'combo' && product.tertiaryImage && (
-                <motion.img
-                  key={product.tertiaryImage}
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 280, damping: 22, delay: 0.1 }}
-                  src={product.tertiaryImage}
-                  alt="Third product"
-                  className="w-[28%] -ml-10 z-10 scale-75 h-full object-contain filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.95)] transform transition-all duration-300 hover:scale-105"
-                />
-              )}
-            </div>
-          </div>
-
-          {/* Sub-Bento Secondary Cards */}
-          <div className="grid grid-cols-1 gap-4">
-            {/* Raw Barcode Spec Box */}
-            <div className="bg-[#111111] border-2 border-[#333] p-4 flex flex-col justify-between shadow-[3px_3px_0px_#000]">
-              <div className="flex justify-between items-center text-[10px] text-[#888]">
-                <span>ART NO.</span>
-                <span className="text-[#c3f400] font-bold">#NEO-{product.id.slice(0, 4).toUpperCase()}</span>
-              </div>
-
-              <div className="py-3">
-                <div className="h-9 w-full barcode-lime opacity-80"></div>
-                <p className="text-xs text-white text-center mt-1.5 font-bold tracking-wider">
-                  {currentNetWt}
-                </p>
-              </div>
-
-              <div className="flex justify-between text-[10px] border-t border-[#2a2a2a] pt-2">
-                <span className="text-[#888]">DISOLUCIÓN:</span>
-                <span className="text-[#c3f400] font-bold">INSTANTÁNEA</span>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* RIGHT COLUMN: Info, Selectors & Actions */}
-        <motion.div
-          initial={{ opacity: 0, x: 22 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
-          className="lg:col-span-6 flex flex-col gap-6"
-        >
-          {/* Header Title Box */}
-          <div className="bg-[#141414] border-3 border-black p-5 neo-shadow-white space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase text-[#c3f400] tracking-widest">
-                // {product.series}
-              </span>
-              <span className="bg-black text-[#00f0ff] text-[10px] font-bold px-2 py-0.5 border border-[#333]">
-                VERIFIED NEOSUPP
-              </span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-mono font-bold text-white uppercase leading-none tracking-tight">
-              <TextAnimation key={product.id} divideBy="word" delay={0.05}>
-                {product.name}
-              </TextAnimation>
-            </h1>
-
-            {product.brand && (
-              <div className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider mb-2 border ${
-                product.brand === 'MYPROTEIN' 
-                  ? 'bg-[#007eb3] text-white border-[#00293d] shadow-[2px_2px_0px_#00293d]' 
-                  : 'bg-[#ff4757] text-white border-[#550000] shadow-[2px_2px_0px_#550000]'
-              }`}>
-                {product.brand}
-              </div>
-            )}
-
-
-            {/* Rating Bar */}
-            <div className="flex items-center justify-between pt-2 border-t border-[#262626]">
-              <div className="flex items-center gap-1.5">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-[#c3f400] text-[#c3f400]" />
-                ))}
-                <span className="text-xs font-bold text-white ml-1.5">
-                  {product.rating.toFixed(1)}
-                </span>
-                <span className="text-xs text-[#888]">
-                  ({product.reviewsCount} REVIEWS)
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1 text-[11px] text-[#c3f400] font-bold">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>100% PUREZA</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Price & Quantity Box */}
-          <div className="bg-[#181818] border-3 border-black p-5 neo-shadow-lime flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <span className="text-[10px] text-[#888] font-bold block uppercase">
-                PRECIO OFICIAL DE DISPENSARIO
-              </span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl sm:text-5xl font-mono font-bold text-white">
-                  {product.currency === 'Bs.' ? `${activePrice} ${product.currency}` : `${product.currency}${activePrice.toFixed(2)}`}
-                </span>
-                {activeOriginalPrice && (
-                  <span className="text-2xl text-[#888] line-through font-mono font-bold">
-                    {product.currency === 'Bs.' ? `${activeOriginalPrice} ${product.currency}` : `${product.currency}${activeOriginalPrice.toFixed(2)}`}
-                  </span>
-                )}
-                <span className="text-xs text-[#c3f400] font-bold">
-                  {product.currency === 'Bs.' ? 'BOB' : 'USD'}
-                </span>
-              </div>
-            </div>
-
-            {/* Quantity Controller (Neo Brutalist) */}
-            <div className="flex items-center border-2 border-black bg-black shadow-[2px_2px_0px_#ffffff]">
-              <button
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                className="px-3 py-2 text-white hover:bg-[#c3f400] hover:text-black transition-colors font-bold"
-                aria-label="Disminuir"
-              >
-                <Minus className="w-4 h-4" />
-              </button>
-              <span className="w-12 text-center text-sm font-bold text-white">
-                {quantity}
-              </span>
-              <button
-                onClick={() => setQuantity(quantity + 1)}
-                className="px-3 py-2 text-white hover:bg-[#c3f400] hover:text-black transition-colors font-bold"
-                aria-label="Aumentar"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Flavor Selectors (Tactile Neo-Brutalist Grid) */}
-          {product.flavors && product.flavors.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="flex justify-between text-xs uppercase font-bold">
-                <span className="text-[#888]">SELECCIONA SABOR:</span>
-                <span className="text-[#c3f400]">
-                  {currentFlavorTheme?.label || selectedFlavor}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                {product.flavors.map((flavor) => {
-                  const fTheme = product.flavorThemes?.[flavor];
-                  const isSelected = selectedFlavor === flavor;
-                  return (
-                    <button
-                      key={flavor}
-                      onClick={() => setSelectedFlavor(flavor)}
-                      className={`p-3 font-mono text-xs uppercase border-2 flex items-center justify-between gap-2 text-left transition-all neo-btn-press ${
-                        isSelected
-                          ? 'bg-[#c3f400] text-black border-black font-bold shadow-[3px_3px_0px_#ffffff]'
-                          : 'bg-[#161616] text-[#dcdcd4] border-[#333] hover:border-white hover:text-white shadow-[2px_2px_0px_#000]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 truncate">
-                        <span
-                          className="w-3.5 h-3.5 border border-black shrink-0"
-                          style={{ backgroundColor: fTheme?.color || '#c3f400' }}
-                        ></span>
-                        <span className="truncate">{flavor}</span>
-                      </div>
-                      {isSelected && <Check className="w-4 h-4 shrink-0 text-black stroke-[3]" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Size Selectors */}
-          {product.sizes && product.sizes.length > 0 && (
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs uppercase font-bold">
-                <span className="text-[#888]">PRESENTACIÓN / TAMAÑO:</span>
-                <span className="text-white">{selectedSize}</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {product.sizes.map((size) => {
-                  const sizePrice = product.sizePrices?.[size];
-                  const isSelected = selectedSize === size;
-                  return (
-                    <button
-                      key={size}
-                      onClick={() => setSelectedSize(size)}
-                      className={`px-3.5 py-2.5 font-mono text-xs uppercase font-bold border-2 transition-all neo-btn-press flex items-center gap-2 ${
-                        isSelected
-                          ? 'bg-white text-black border-black shadow-[3px_3px_0px_#c3f400]'
-                          : 'bg-[#181818] text-[#888] border-[#333] hover:border-white hover:text-white shadow-[2px_2px_0px_#000]'
-                      }`}
-                    >
-                      <span>{size}</span>
-                      {sizePrice !== undefined && (
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 border font-bold ${
-                            isSelected
-                              ? 'bg-black text-[#c3f400] border-black'
-                              : 'bg-black/50 text-white border-[#444]'
-                          }`}
-                        >
-                          {product.currency === 'Bs.' ? `${sizePrice} Bs.` : `${product.currency}${sizePrice}`}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <button
-              onClick={handleBuyNow}
-              className="flex-1 bg-[#c3f400] text-black font-mono font-bold text-base uppercase py-4 px-6 border-3 border-black neo-shadow-white hover:bg-white transition-all neo-btn-press flex items-center justify-center gap-2"
-            >
-              <span>COMPRAR AHORA</span>
-              <ArrowRight className="w-5 h-5 stroke-[2.5]" />
-            </button>
-
-            <button
-              onClick={handleAddToCart}
-              className="sm:w-auto px-6 py-4 bg-[#1e1e1e] text-white font-mono font-bold text-xs uppercase border-3 border-black neo-shadow-black hover:border-[#c3f400] hover:text-[#c3f400] transition-all neo-btn-press flex items-center justify-center gap-2"
-            >
-              {addedToast ? (
-                <>
-                  <Check className="w-4 h-4 text-[#c3f400] stroke-[3]" />
-                  <span className="text-[#c3f400]">¡AÑADIDO!</span>
-                </>
-              ) : (
-                <>
-                  <Package className="w-4 h-4" />
-                  <span>AÑADIR AL CARRO</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          
-
-          {/* Expanders: Nutrition & Shipping */}
-          <div className="border-2 border-black divide-y-2 divide-black bg-[#121212] shadow-[3px_3px_0px_#000]">
-            {product.nutritionFacts && (
-              <div>
+        {/* Center Main Grid */}
+        <div className="relative z-10 flex-1 max-w-[1440px] w-full mx-auto px-5 md:px-10 py-6 md:py-10 flex items-center">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+            {/* LEFT / CENTER: Product Tub with Floating Matte-Black + Button & Floor Reflection */}
+            <div className="lg:col-span-7 flex flex-col items-center justify-center relative">
+              <div className="relative w-full max-w-[440px] flex flex-col items-center">
+                {/* Floating Matte-Black Circular + Button (opens quick nutrition & specs info) */}
                 <button
-                  onClick={() => setShowNutrition(!showNutrition)}
-                  className="w-full p-3.5 flex items-center justify-between text-xs font-bold uppercase text-white hover:bg-[#1a1a1a] transition-colors"
+                  type="button"
+                  onClick={() => setInfoModalOpen(true)}
+                  aria-label="Ver información nutricional y detalles"
+                  title="Información nutricional y especificaciones"
+                  className="editorial-black-fab absolute top-4 left-4 sm:top-6 sm:left-6 z-30 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center cursor-pointer"
                 >
-                  <span className="flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-[#c3f400]" />
-                    <span>TABLA NUTRICIONAL &amp; DOSIFICACIÓN</span>
-                  </span>
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform ${showNutrition ? 'rotate-180 text-[#c3f400]' : ''}`}
-                  />
+                  <Plus className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.2} />
                 </button>
 
+                {/* Product Showcase Container */}
+                <div
+                  className={`relative z-10 w-full h-[290px] sm:h-[380px] md:h-[440px] flex items-center justify-center ${
+                    product.category === 'combo' && product.secondaryImage && !product.tertiaryImage
+                      ? 'gap-2'
+                      : ''
+                  }`}
+                >
+                  <motion.img
+                    key={activeProductImage}
+                    initial={{ scale: 0.9, opacity: 0, y: 12 }}
+                    animate={{ scale: 1, opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    src={activeProductImage}
+                    alt={`${product.name} - ${selectedSize || selectedFlavor}`}
+                    className={`
+                      ${product.category === 'combo' && product.secondaryImage && !product.tertiaryImage ? 'w-1/2' : ''}
+                      ${product.category === 'combo' && product.tertiaryImage ? 'w-[55%] z-30' : ''}
+                      ${!product.secondaryImage && !product.tertiaryImage ? 'w-auto max-w-[85%]' : ''}
+                      max-h-full object-contain editorial-tub-shadow
+                    `}
+                  />
+                  {product.category === 'combo' && product.secondaryImage && (
+                    <motion.img
+                      key={product.secondaryImage}
+                      initial={{ scale: 0.88, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                      src={product.secondaryImage}
+                      alt="Extra product"
+                      className={`
+                        ${product.category === 'combo' && product.tertiaryImage ? 'w-[35%] -ml-12 z-20 scale-95' : 'w-1/2'}
+                        max-h-full object-contain editorial-tub-shadow
+                      `}
+                    />
+                  )}
+                  {product.category === 'combo' && product.tertiaryImage && (
+                    <motion.img
+                      key={product.tertiaryImage}
+                      initial={{ scale: 0.85, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                      src={product.tertiaryImage}
+                      alt="Third product"
+                      className="w-[28%] -ml-10 z-10 scale-75 max-h-full object-contain editorial-tub-shadow"
+                    />
+                  )}
+                </div>
+
+                {/* Realistic Soft Floor Shadow + Subtle Mirror Reflection */}
+                <div className="w-56 sm:w-72 h-5 rounded-full editorial-floor-oval -mt-3" />
+                <div className="hidden sm:flex justify-center h-14 overflow-hidden -mt-1 w-full pointer-events-none">
+                  <img
+                    src={activeProductImage}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-44 object-contain editorial-tub-reflection"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT: Clean Editorial Info, Inline Weight Selector, Price & Blue Pill Add to Cart */}
+            <motion.div
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
+              className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left space-y-6 lg:pl-4"
+            >
+              {/* Brand / Series */}
+              <div className="space-y-2.5">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.2em] uppercase text-[#111111]">
+                  <span>{product.brand || 'NEOSUPP'}</span>
+                  <span className="text-[#D4D7DD] font-light">|</span>
+                  <span className="text-[11px] font-medium text-[#6B7280] tracking-[0.14em]">
+                    {product.series}
+                  </span>
+                </div>
+
+                {/* Bold Product Name */}
+                <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#111111] uppercase leading-[1.06] tracking-tight max-w-md">
+                  <TextAnimation key={product.id} divideBy="word" delay={0.04}>
+                    {product.name}
+                  </TextAnimation>
+                </h1>
+              </div>
+
+              {/* Minimal Inline Weight / Size Selector (active black, inactive light gray) */}
+              {product.sizes && product.sizes.length > 0 && (
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-1">
+                  {product.sizes.map((size) => {
+                    const isSelected = selectedSize === size;
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => setSelectedSize(size)}
+                        className={`text-sm sm:text-[15px] tracking-wide transition-colors duration-150 cursor-pointer pb-1 border-b ${
+                          isSelected
+                            ? 'text-[#111111] font-semibold border-[#111111]'
+                            : 'text-[#B5B9C0] font-normal border-transparent hover:text-[#6B7280]'
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Subtle Inline Flavor Selector (keeps flavor state 100% intact) */}
+              {product.flavors && product.flavors.length > 1 && (
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 max-w-sm">
+                  {product.flavors.map((flavor) => {
+                    const fTheme = product.flavorThemes?.[flavor];
+                    const isSelected = selectedFlavor === flavor;
+                    return (
+                      <button
+                        key={flavor}
+                        type="button"
+                        onClick={() => setSelectedFlavor(flavor)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] uppercase tracking-wider border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-[#111111] text-[#111111] bg-[#F8F9FA] font-semibold'
+                            : 'border-[#ECEEEF] text-[#8E939C] hover:border-[#D4D7DD] hover:text-[#111111]'
+                        }`}
+                      >
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: fTheme?.color || '#3B82F6' }}
+                        />
+                        <span>{flavor}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Large Clean Price */}
+              <div className="pt-2 space-y-2">
+                <div className="flex items-baseline justify-center lg:justify-start gap-3">
+                  <span className="font-display text-4xl sm:text-[42px] font-medium text-[#111111] tabular-nums tracking-tight leading-none">
+                    {formatMoney(activePrice)}
+                  </span>
+                  {activeOriginalPrice && (
+                    <span className="text-lg text-[#B5B9C0] line-through tabular-nums">
+                      {formatMoney(activeOriginalPrice)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Subtle Quantity Stepper */}
+                <div className="inline-flex items-center gap-4 pt-1 text-xs text-[#6B7280]">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    aria-label="Disminuir cantidad"
+                    className="w-7 h-7 rounded-full border border-[#E5E7EB] flex items-center justify-center hover:border-[#111111] hover:text-[#111111] transition-colors cursor-pointer"
+                  >
+                    <Minus className="w-3 h-3" />
+                  </button>
+                  <span className="w-5 text-center font-semibold text-[#111111] tabular-nums">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity(quantity + 1)}
+                    aria-label="Aumentar cantidad"
+                    className="w-7 h-7 rounded-full border border-[#E5E7EB] flex items-center justify-center hover:border-[#111111] hover:text-[#111111] transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Signature Blue Pill "Add to cart" CTA */}
+              <div className="flex flex-col sm:flex-row items-center gap-4 pt-3 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="editorial-blue-pill w-full sm:w-auto px-12 py-4 text-sm font-medium tracking-wide cursor-pointer inline-flex items-center justify-center gap-2 min-w-[200px]"
+                >
+                  {addedToast ? (
+                    <>
+                      <Check className="w-4 h-4" strokeWidth={2.5} />
+                      <span>Added to cart</span>
+                    </>
+                  ) : (
+                    <span>Add to cart</span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleBuyNow}
+                  className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6B7280] hover:text-[#111111] border-b border-transparent hover:border-[#111111] pb-0.5 transition-all cursor-pointer"
+                >
+                  Comprar ahora
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* ================================================================
+            BOTTOM HORIZONTAL THUMBNAIL NAVIGATION BAR
+            (Left filter icon, center muted thumbs w/ active color, right counter)
+           ================================================================ */}
+        <div className="relative z-20 w-full border-t border-[#F3F4F6] bg-white/95 backdrop-blur-sm">
+          <div className="max-w-[1440px] mx-auto px-5 md:px-10 h-20 flex items-center justify-between gap-4">
+            {/* Left: Catalog / Filter button */}
+            <button
+              type="button"
+              onClick={() => onSelectProduct(null)}
+              aria-label="Ver catálogo completo"
+              title="Ver catálogo completo"
+              className="p-2 text-[#9CA3AF] hover:text-[#111111] transition-colors cursor-pointer shrink-0"
+            >
+              <SlidersHorizontal className="w-4 h-4" strokeWidth={1.6} />
+            </button>
+
+            {/* Center: Scrollable Product Thumbnails */}
+            <div className="flex-1 flex items-center justify-start sm:justify-center gap-3 md:gap-4 overflow-x-auto no-scrollbar py-2 px-2">
+              {allProducts.map((item) => {
+                const isActive = item.id === product.id;
+                return (
+                  <button
+                    key={item.id}
+                    ref={isActive ? activeThumbRef : undefined}
+                    type="button"
+                    onClick={() => onSelectProduct(item.id)}
+                    aria-label={item.name}
+                    title={item.name}
+                    className={`relative shrink-0 flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                      isActive
+                        ? 'w-12 h-14 scale-110 opacity-100 grayscale-0'
+                        : 'w-9 h-11 opacity-40 grayscale hover:opacity-85 hover:grayscale-0'
+                    }`}
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                    {isActive && (
+                      <span className="absolute -bottom-1 w-4 h-[2px] rounded-full bg-[#111111]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Discrete Counter (e.g. 10 / 69) */}
+            <div className="text-xs text-[#9CA3AF] font-medium tabular-nums tracking-[0.1em] shrink-0 text-right min-w-[56px]">
+              {activeIndex + 1} / {allProducts.length}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================
+          QUICK INFO MODAL (Triggered by the floating black + button)
+         ================================================================ */}
+      <AnimatePresence>
+        {infoModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setInfoModalOpen(false)}
+              className="fixed inset-0 bg-black/35 backdrop-blur-[3px]"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white rounded-[28px] p-7 sm:p-8 shadow-[0_30px_70px_rgba(0,0,0,0.22)] space-y-6"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8E939C]">
+                    {product.brand || 'NEOSUPP'} · Información
+                  </span>
+                  <h2 className="font-display text-2xl font-bold text-[#111111] uppercase mt-1">
+                    {product.name}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInfoModalOpen(false)}
+                  className="p-2 -mr-2 -mt-1 text-[#9CA3AF] hover:text-[#111111] transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <p className="text-sm text-[#525866] leading-relaxed">{product.description}</p>
+
+              {/* Specs mini cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {product.specs.map((spec, idx) => (
+                  <div key={idx} className="bg-[#F8F9FA] rounded-2xl p-3.5 text-center">
+                    <div className="font-display text-xl font-bold text-[#111111] tabular-nums">
+                      {spec.value}
+                    </div>
+                    <div className="text-[10px] uppercase tracking-wider text-[#6B7280] mt-0.5">
+                      {spec.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {product.nutritionFacts && (
+                <div className="space-y-2 border-t border-[#EFEFEF] pt-5 text-xs">
+                  <div className="flex justify-between font-semibold text-[#111111]">
+                    <span>Porción sugerida</span>
+                    <span>{product.nutritionFacts.servingSize}</span>
+                  </div>
+                  <div className="flex justify-between text-[#6B7280] pb-2 border-b border-[#F3F4F6]">
+                    <span>Calorías</span>
+                    <span className="font-semibold text-[#111111]">
+                      {product.nutritionFacts.calories}
+                    </span>
+                  </div>
+                  {product.nutritionFacts.items.map((item, idx) => (
+                    <div key={idx} className="flex justify-between text-[#525866] py-0.5">
+                      <span>{item.name}</span>
+                      <span className="font-semibold text-[#111111]">{item.amount}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setInfoModalOpen(false)}
+                  className="px-5 py-2.5 rounded-full text-xs font-semibold text-[#6B7280] hover:text-[#111111] cursor-pointer"
+                >
+                  Cerrar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleAddToCart();
+                    setInfoModalOpen(false);
+                  }}
+                  className="editorial-blue-pill px-7 py-2.5 text-xs font-semibold cursor-pointer"
+                >
+                  Add to cart
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ================================================================
+          BELOW-THE-FOLD EDITORIAL SPECS, BENEFITS & USAGE
+          (All existing product data preserved cleanly on white canvas)
+         ================================================================ */}
+      <div className="max-w-[1200px] mx-auto px-5 md:px-10 py-16 space-y-20">
+        {product.warningBanner && (
+          <div className="flex items-start gap-3 p-5 rounded-2xl bg-[#FEF2F2] text-[#991B1B] text-xs leading-relaxed">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <p>{product.warningBanner}</p>
+          </div>
+        )}
+
+        {/* Specs Row */}
+        <section className="space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#EFEFEF] pb-4">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] uppercase">
+              <TextAnimation divideBy="word">Especificaciones</TextAnimation>
+            </h2>
+            {currentSizeSpec && (
+              <span className="text-xs text-[#8E939C] tracking-wider uppercase">
+                {currentSizeSpec.netWt}
+              </span>
+            )}
+          </div>
+
+          <div
+            className={`grid grid-cols-2 ${
+              product.specs.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'
+            } gap-6`}
+          >
+            {product.specs.map((spec, idx) => {
+              const isServingsSpec =
+                spec.label === 'SERVINGS' ||
+                spec.label.includes('SERV') ||
+                spec.sublabel?.includes('PRESENTACIONES');
+              const displayValue =
+                isServingsSpec && currentSizeSpec
+                  ? currentSizeSpec.servings.toString()
+                  : spec.value;
+              const displaySublabel =
+                isServingsSpec && currentSizeSpec ? currentSizeSpec.netWt : spec.sublabel;
+
+              return (
+                <div
+                  key={idx}
+                  className="bg-[#F8F9FA] rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-4"
+                >
+                  <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#8E939C]">
+                    {spec.label}
+                  </span>
+                  <div>
+                    <div className="font-display text-4xl sm:text-5xl font-bold text-[#111111] tabular-nums leading-none">
+                      {displayValue}
+                    </div>
+                    <div className="text-xs text-[#6B7280] mt-2">{displaySublabel}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Benefits & Usage */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div className="lg:col-span-7 space-y-6">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] uppercase">
+              <TextAnimation divideBy="word">Beneficios clave</TextAnimation>
+            </h2>
+            <div className="divide-y divide-[#EFEFEF] border-t border-b border-[#EFEFEF]">
+              {product.benefits.map((benefit, index) => (
+                <div key={benefit.id} className="py-5 flex gap-5">
+                  <span className="text-xs font-semibold text-[#B5B9C0] tabular-nums pt-0.5">
+                    0{index + 1}
+                  </span>
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wide">
+                      {benefit.title}
+                    </h3>
+                    <p className="text-sm text-[#6B7280] leading-relaxed">
+                      {benefit.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 space-y-6">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] uppercase">
+              <TextAnimation divideBy="word">Modo de empleo</TextAnimation>
+            </h2>
+            <div className="bg-[#F8F9FA] rounded-[24px] p-7 space-y-6">
+              <p className="text-sm text-[#374151] leading-relaxed">
+                {product.usage.description}
+              </p>
+
+              <div className="grid grid-cols-2 gap-4 pt-2 border-t border-[#E5E7EB]">
+                <div className="flex items-center gap-2.5 text-xs text-[#111111] font-medium">
+                  <Droplets className="w-4 h-4 text-[#3B82F6] shrink-0" />
+                  <span>{product.usage.liquid}</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-xs text-[#111111] font-medium">
+                  <Clock className="w-4 h-4 text-[#111111] shrink-0" />
+                  <span>{product.usage.timing}</span>
+                </div>
+              </div>
+
+              {product.usage.warning && (
+                <p className="text-xs text-[#8E939C] leading-relaxed border-t border-[#E5E7EB] pt-4">
+                  {product.usage.warning}
+                </p>
+              )}
+            </div>
+
+            {/* Expanders: Nutrition & Shipping */}
+            <div className="divide-y divide-[#EFEFEF] border-t border-b border-[#EFEFEF]">
+              {product.nutritionFacts && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setShowNutrition(!showNutrition)}
+                    className="w-full py-4 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] cursor-pointer"
+                  >
+                    <span>Tabla nutricional</span>
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform ${
+                        showNutrition ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  <AnimatePresence>
+                    {showNutrition && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pb-5 text-xs space-y-2 text-[#525866]">
+                          <div className="flex justify-between font-semibold text-[#111111]">
+                            <span>Porción sugerida</span>
+                            <span>{product.nutritionFacts.servingSize}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Calorías</span>
+                            <span className="font-semibold text-[#111111]">
+                              {product.nutritionFacts.calories}
+                            </span>
+                          </div>
+                          {product.nutritionFacts.items.map((item, idx) => (
+                            <div key={idx} className="flex justify-between">
+                              <span>{item.name}</span>
+                              <span className="font-semibold text-[#111111]">
+                                {item.amount}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
+
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowShipping(!showShipping)}
+                  className="w-full py-4 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] cursor-pointer"
+                >
+                  <span>Envíos y garantía</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${
+                      showShipping ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
                 <AnimatePresence>
-                  {showNutrition && (
+                  {showShipping && (
                     <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      className="overflow-hidden border-t-2 border-black"
+                      className="overflow-hidden"
                     >
-                      <div className="p-4 bg-black text-xs space-y-2">
-                        <div className="flex justify-between border-b border-[#262626] pb-1.5">
-                          <span className="text-[#888]">PORCIÓN SUGERIDA:</span>
-                          <span className="text-white font-bold">{product.nutritionFacts.servingSize}</span>
-                        </div>
-                        <div className="flex justify-between border-b border-[#262626] pb-1.5">
-                          <span className="text-[#888]">CALORÍAS:</span>
-                          <span className="text-[#c3f400] font-bold">{product.nutritionFacts.calories}</span>
-                        </div>
-                        <div className="space-y-1 pt-1">
-                          {product.nutritionFacts.items.map((item, idx) => (
-                            <div key={idx} className="flex justify-between text-[#ccc]">
-                              <span>{item.name}</span>
-                              <span className="text-white font-bold">{item.amount}</span>
-                            </div>
-                          ))}
-                        </div>
+                      <div className="pb-5 text-xs text-[#6B7280] space-y-1.5">
+                        <p>Despacho inmediato dentro de las primeras 24 horas.</p>
+                        <p>Número de seguimiento por email y WhatsApp.</p>
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
-            )}
-
-            <div>
-              <button
-                onClick={() => setShowShipping(!showShipping)}
-                className="w-full p-3.5 flex items-center justify-between text-xs font-bold uppercase text-white hover:bg-[#1a1a1a] transition-colors"
-              >
-                <span>ENVÍOS, RASTREO Y GARANTÍAS</span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform ${showShipping ? 'rotate-180 text-[#c3f400]' : ''}`}
-                />
-              </button>
-
-              <AnimatePresence>
-                {showShipping && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                    className="overflow-hidden border-t-2 border-black"
-                  >
-                    <div className="p-4 bg-black text-xs text-[#ccc] space-y-2">
-                      <p>• Despacho inmediato dentro de las primeras 24 horas.</p>
-                      <p>• Número de seguimiento por email y WhatsApp.</p>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </div>
           </div>
-        </motion.div>
-      </section>
-
-      {/* TECHNICAL SPECS: Physical Ticket Stubs (Neo-Brutalist) */}
-      <section className="space-y-4 pt-4 border-t-2 border-[#2b2b2b]">
-        <div className="flex items-center gap-2">
-          <span className="w-3 h-3 bg-[#c3f400]"></span>
-          <h2 className="text-2xl sm:text-3xl font-mono font-bold text-white uppercase">
-            <TextAnimation divideBy="word">ESPECIFICACIONES TÉCNICAS // LAB DOSING</TextAnimation>
-          </h2>
-        </div>
-
-        <div className={`grid grid-cols-1 ${product.specs.length === 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3'} gap-4 md:gap-6`}>
-          {product.specs.map((spec, index) => {
-            const isPrimary = spec.isPrimary;
-            const isServingsSpec =
-              spec.label === 'SERVINGS' ||
-              spec.label.includes('SERV') ||
-              spec.sublabel?.includes('PRESENTACIONES');
-            const displayValue =
-              isServingsSpec && currentSizeSpec
-                ? currentSizeSpec.servings.toString()
-                : spec.value;
-            const displaySublabel =
-              isServingsSpec && currentSizeSpec
-                ? currentSizeSpec.netWt
-                : spec.sublabel;
-
-            return (
-              <div
-                key={index}
-                className={`p-6 border-3 border-black ticket-edge relative overflow-hidden transition-all neo-btn-press ${
-                  isPrimary
-                    ? 'bg-[#c3f400] text-black shadow-[5px_5px_0px_#ffffff]'
-                    : 'bg-[#141414] text-white shadow-[4px_4px_0px_#000000]'
-                }`}
-              >
-                {/* Barcode Accent */}
-                <div className="absolute top-3 right-3 w-12 h-4 barcode-dark opacity-30"></div>
-
-                <div className="mb-3">
-                  {spec.icon === 'bolt' ? (
-                    <Bolt className={`w-8 h-8 ${isPrimary ? 'text-black' : 'text-[#c3f400]'}`} />
-                  ) : spec.icon === 'fitness_center' ? (
-                    <Dumbbell className={`w-8 h-8 ${isPrimary ? 'text-black' : 'text-[#c3f400]'}`} />
-                  ) : (
-                    <Clock className={`w-8 h-8 ${isPrimary ? 'text-black' : 'text-[#c3f400]'}`} />
-                  )}
-                </div>
-
-                <h3
-                  className={`text-4xl md:text-5xl font-mono font-bold uppercase mb-1 leading-none ${
-                    isPrimary ? 'text-black' : 'text-white'
-                  }`}
-                >
-                  {displayValue}
-                </h3>
-
-                <p
-                  className={`text-xs font-bold uppercase tracking-wider ${
-                    isPrimary ? 'text-black' : 'text-[#c3f400]'
-                  }`}
-                >
-                  {spec.label}
-                </p>
-
-                <span
-                  className={`text-[10px] uppercase mt-1 block font-bold ${
-                    isPrimary ? 'text-black/70' : 'text-[#888]'
-                  }`}
-                >
-                  {displaySublabel}
-                </span>
-
-                {/* Decorative Ticket Punch Notches */}
-                <div className="absolute top-1/2 -left-3 w-5 h-5 bg-[#0c0c0c] border border-black rounded-full -translate-y-1/2"></div>
-                <div className="absolute top-1/2 -right-3 w-5 h-5 bg-[#0c0c0c] border border-black rounded-full -translate-y-1/2"></div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* BENEFITS & USAGE IN NEO-BRUTALIST CARDS */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t-2 border-[#2b2b2b] pt-8">
-        {/* Left: Benefits */}
-        <div className="space-y-4">
-          <div className="inline-block bg-black border-2 border-[#c3f400] px-3 py-1 text-sm font-bold uppercase text-[#c3f400]">
-            <TextAnimation divideBy="word">BENEFICIOS CLÍNICOS //</TextAnimation>
-          </div>
-
-          <div className="border-3 border-black divide-y-2 divide-black bg-[#121212] neo-shadow-white">
-            {product.benefits.map((benefit, index) => (
-              <div
-                key={benefit.id}
-                className={`p-4 transition-colors ${
-                  benefit.highlight ? 'bg-[#c3f400]/10 border-l-4 border-l-[#c3f400]' : 'hover:bg-[#1a1a1a]'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm uppercase font-bold text-white flex items-center gap-2">
-                    <span className="bg-black text-[#c3f400] text-[10px] px-1.5 py-0.5 border border-[#333]">
-                      0{index + 1}
-                    </span>
-                    <span>{benefit.title}</span>
-                  </span>
-                  <CheckCircle2 className="w-4 h-4 text-[#c3f400]" />
-                </div>
-                <p className="text-xs text-[#b8b8b0] pl-7">{benefit.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Right: How to use */}
-        <div className="space-y-4">
-          <div className="inline-block bg-black border-2 border-[#ff4757] px-3 py-1 text-sm font-bold uppercase text-[#ff4757]">
-            <TextAnimation divideBy="word">MODO DE EMPLEO //</TextAnimation>
-          </div>
-
-          <div className="bg-[#141414] p-6 border-3 border-black neo-shadow-lime space-y-5">
-            <p className="text-sm text-[#ecece4] leading-relaxed border-l-3 border-[#c3f400] pl-3 font-bold">
-              {product.usage.description}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex items-center gap-3 border-2 border-black p-3 bg-black">
-                <Droplets className="w-5 h-5 text-[#ff4757]" />
-                <span className="text-xs text-white uppercase font-bold">
-                  {product.usage.liquid}
-                </span>
-              </div>
-              <div className="flex items-center gap-3 border-2 border-black p-3 bg-black">
-                <Clock className="w-5 h-5 text-[#c3f400]" />
-                <span className="text-xs text-white uppercase font-bold">
-                  {product.usage.timing}
-                </span>
-              </div>
-            </div>
-
-            {product.usage.warning && (
-              <div className="bg-[#2a0e12] border-2 border-[#ff4757] p-3.5 text-xs text-[#ffcdd2] space-y-1">
-                <div className="flex items-center gap-2 font-bold uppercase text-[#ff4757]">
-                  <AlertTriangle className="w-4 h-4" />
-                  <span>PRECAUCIÓN Y RECOMENDACIÓN</span>
-                </div>
-                <p>{product.usage.warning}</p>
-              </div>
-            )}
-
-            {product.usage.performanceNote && (
-              <div className="text-[11px] text-[#a0a09a] italic">
-                * Pro Tip: {product.usage.performanceNote}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 };
