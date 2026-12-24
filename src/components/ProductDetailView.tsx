@@ -52,6 +52,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     product.sizes?.[0] || product.currentSize || 'STANDARD'
   );
   const [quantity, setQuantity] = useState<number>(1);
+  const [showSpecs, setShowSpecs] = useState<boolean>(false);
+  const [showBenefits, setShowBenefits] = useState<boolean>(false);
+  const [showUsage, setShowUsage] = useState<boolean>(false);
   const [showNutrition, setShowNutrition] = useState<boolean>(false);
   const [showShipping, setShowShipping] = useState<boolean>(false);
   const [infoModalOpen, setInfoModalOpen] = useState<boolean>(false);
@@ -70,7 +73,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     setSelectedFlavor(product.flavors?.[0] || product.currentFlavor || 'DEFAULT');
     setSelectedSize(product.sizes?.[0] || product.currentSize || 'STANDARD');
     setQuantity(1);
+    setShowSpecs(false);
+    setShowBenefits(false);
+    setShowUsage(false);
     setShowNutrition(false);
+    setShowShipping(false);
     setInfoModalOpen(false);
 
     // Scroll only the horizontal thumbnail bar, never the vertical document viewport
@@ -531,196 +538,276 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           BELOW-THE-FOLD EDITORIAL SPECS, BENEFITS & USAGE
           (All existing product data preserved cleanly on white canvas)
          ================================================================ */}
-      <div className="max-w-[1200px] mx-auto px-5 md:px-10 py-16 space-y-20">
+      <div className="max-w-[1200px] mx-auto px-5 md:px-10 py-10 space-y-6">
         {product.warningBanner && (
-          <div className="flex items-start gap-3 p-5 rounded-2xl bg-[#FEF2F2] text-[#991B1B] text-xs leading-relaxed">
+          <div className="flex items-start gap-3 p-4 rounded-2xl bg-[#FEF2F2] text-[#991B1B] text-xs leading-relaxed">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <p>{product.warningBanner}</p>
           </div>
         )}
 
-        {/* Specs Row */}
-        <section className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#EFEFEF] pb-4">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] uppercase">
-              <TextAnimation divideBy="word">Especificaciones</TextAnimation>
-            </h2>
-            {currentSizeSpec && (
-              <span className="text-xs text-[#8E939C] tracking-wider uppercase">
-                {currentSizeSpec.netWt}
+        {/* Unified Editorial Accordions */}
+        <section className="divide-y divide-[#EFEFEF] border-t border-b border-[#EFEFEF]">
+          {/* Especificaciones accordion */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowSpecs((prev) => !prev)}
+              aria-expanded={showSpecs}
+              className="w-full py-4 flex items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] cursor-pointer hover:text-[#3B82F6] transition-colors text-left"
+            >
+              <span className="flex items-center gap-2.5">
+                <span>Especificaciones</span>
+                {currentSizeSpec && (
+                  <span className="text-xs font-normal text-[#8E939C] tracking-wider">
+                    {currentSizeSpec.netWt}
+                  </span>
+                )}
               </span>
-            )}
-          </div>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                  showSpecs ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
 
-          <div
-            className={`grid grid-cols-2 ${
-              product.specs.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'
-            } gap-6`}
-          >
-            {product.specs.map((spec, idx) => {
-              const isServingsSpec =
-                spec.label === 'SERVINGS' ||
-                spec.label.includes('SERV') ||
-                spec.sublabel?.includes('PRESENTACIONES');
-              const displayValue =
-                isServingsSpec && currentSizeSpec
-                  ? currentSizeSpec.servings.toString()
-                  : spec.value;
-              const displaySublabel =
-                isServingsSpec && currentSizeSpec ? currentSizeSpec.netWt : spec.sublabel;
-
-              return (
-                <div
-                  key={idx}
-                  className="bg-[#F8F9FA] rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-4"
+            <AnimatePresence initial={false}>
+              {showSpecs && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
                 >
-                  <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#8E939C]">
-                    {spec.label}
-                  </span>
-                  <div>
-                    <div className="font-display text-4xl sm:text-5xl font-bold text-[#111111] tabular-nums leading-none">
-                      {displayValue}
-                    </div>
-                    <div className="text-xs text-[#6B7280] mt-2">{displaySublabel}</div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Benefits & Usage */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-7 space-y-6">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] uppercase">
-              <TextAnimation divideBy="word">Beneficios clave</TextAnimation>
-            </h2>
-            <div className="divide-y divide-[#EFEFEF] border-t border-b border-[#EFEFEF]">
-              {product.benefits.map((benefit, index) => (
-                <div key={benefit.id} className="py-5 flex gap-5">
-                  <span className="text-xs font-semibold text-[#B5B9C0] tabular-nums pt-0.5">
-                    0{index + 1}
-                  </span>
-                  <div className="space-y-1">
-                    <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wide">
-                      {benefit.title}
-                    </h3>
-                    <p className="text-sm text-[#6B7280] leading-relaxed">
-                      {benefit.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 space-y-6">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] uppercase">
-              <TextAnimation divideBy="word">Modo de empleo</TextAnimation>
-            </h2>
-            <div className="bg-[#F8F9FA] rounded-[24px] p-7 space-y-6">
-              <p className="text-sm text-[#374151] leading-relaxed">
-                {product.usage.description}
-              </p>
-
-              <div className="grid grid-cols-2 gap-4 pt-2 border-t border-[#E5E7EB]">
-                <div className="flex items-center gap-2.5 text-xs text-[#111111] font-medium">
-                  <Droplets className="w-4 h-4 text-[#3B82F6] shrink-0" />
-                  <span>{product.usage.liquid}</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-xs text-[#111111] font-medium">
-                  <Clock className="w-4 h-4 text-[#111111] shrink-0" />
-                  <span>{product.usage.timing}</span>
-                </div>
-              </div>
-
-              {product.usage.warning && (
-                <p className="text-xs text-[#8E939C] leading-relaxed border-t border-[#E5E7EB] pt-4">
-                  {product.usage.warning}
-                </p>
-              )}
-            </div>
-
-            {/* Expanders: Nutrition & Shipping */}
-            <div className="divide-y divide-[#EFEFEF] border-t border-b border-[#EFEFEF]">
-              {product.nutritionFacts && (
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setShowNutrition(!showNutrition)}
-                    className="w-full py-4 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] cursor-pointer"
+                  <div
+                    className={`grid grid-cols-2 ${
+                      product.specs.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'
+                    } gap-3 pb-5`}
                   >
-                    <span>Tabla nutricional</span>
-                    <ChevronDown
-                      className={`w-4 h-4 transition-transform ${
-                        showNutrition ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-                  <AnimatePresence>
-                    {showNutrition && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="pb-5 text-xs space-y-2 text-[#525866]">
-                          <div className="flex justify-between font-semibold text-[#111111]">
-                            <span>Porción sugerida</span>
-                            <span>{product.nutritionFacts.servingSize}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span>Calorías</span>
-                            <span className="font-semibold text-[#111111]">
-                              {product.nutritionFacts.calories}
-                            </span>
-                          </div>
-                          {product.nutritionFacts.items.map((item, idx) => (
-                            <div key={idx} className="flex justify-between">
-                              <span>{item.name}</span>
-                              <span className="font-semibold text-[#111111]">
-                                {item.amount}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )}
+                    {product.specs.map((spec, idx) => {
+                      const isServingsSpec =
+                        spec.label === 'SERVINGS' ||
+                        spec.label.includes('SERV') ||
+                        spec.sublabel?.includes('PRESENTACIONES');
+                      const displayValue =
+                        isServingsSpec && currentSizeSpec
+                          ? currentSizeSpec.servings.toString()
+                          : spec.value;
+                      const displaySublabel =
+                        isServingsSpec && currentSizeSpec ? currentSizeSpec.netWt : spec.sublabel;
 
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowShipping(!showShipping)}
-                  className="w-full py-4 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] cursor-pointer"
+                      return (
+                        <div
+                          key={idx}
+                          className="bg-[#F8F9FA] rounded-2xl p-4 flex flex-col justify-between gap-1.5"
+                        >
+                          <span className="text-xs font-medium tracking-[0.08em] uppercase text-[#8E939C]">
+                            {spec.label}
+                          </span>
+                          <div className="space-y-0.5">
+                            <div className="text-xs font-semibold text-[#111111] tabular-nums">
+                              {displayValue}
+                            </div>
+                            {displaySublabel && (
+                              <div className="text-xs text-[#6B7280]">{displaySublabel}</div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Beneficios clave accordion */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowBenefits((prev) => !prev)}
+              aria-expanded={showBenefits}
+              className="w-full py-4 flex items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] cursor-pointer hover:text-[#3B82F6] transition-colors text-left"
+            >
+              <span className="flex items-center gap-2">
+                <span>Beneficios clave</span>
+                <span className="text-xs font-normal text-[#8E939C] tabular-nums">
+                  ({product.benefits.length})
+                </span>
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                  showBenefits ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            <AnimatePresence initial={false}>
+              {showBenefits && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
                 >
-                  <span>Envíos y garantía</span>
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform ${
-                      showShipping ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                <AnimatePresence>
-                  {showShipping && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="pb-5 text-xs text-[#6B7280] space-y-1.5">
-                        <p>Despacho inmediato dentro de las primeras 24 horas.</p>
-                        <p>Número de seguimiento por email y WhatsApp.</p>
+                  <div className="divide-y divide-[#EFEFEF] pb-3">
+                    {product.benefits.map((benefit, index) => (
+                      <div key={benefit.id} className="py-3.5 flex gap-4">
+                        <span className="text-xs font-semibold text-[#B5B9C0] tabular-nums shrink-0">
+                          0{index + 1}
+                        </span>
+                        <div className="space-y-1">
+                          <h3 className="text-xs font-semibold text-[#111111] uppercase tracking-wide">
+                            {benefit.title}
+                          </h3>
+                          <p className="text-xs text-[#6B7280] leading-relaxed">
+                            {benefit.description}
+                          </p>
+                        </div>
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Modo de empleo accordion */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowUsage((prev) => !prev)}
+              aria-expanded={showUsage}
+              className="w-full py-4 flex items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] cursor-pointer hover:text-[#3B82F6] transition-colors text-left"
+            >
+              <span>Modo de empleo</span>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                  showUsage ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            <AnimatePresence initial={false}>
+              {showUsage && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="pb-5">
+                    <div className="bg-[#F8F9FA] rounded-2xl p-4 space-y-3 text-xs">
+                      <p className="text-xs text-[#525866] leading-relaxed">
+                        {product.usage.description}
+                      </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5 border-t border-[#E5E7EB]">
+                        <div className="flex items-center gap-2 text-xs text-[#111111] font-medium">
+                          <Droplets className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
+                          <span>{product.usage.liquid}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-xs text-[#111111] font-medium">
+                          <Clock className="w-3.5 h-3.5 text-[#111111] shrink-0" />
+                          <span>{product.usage.timing}</span>
+                        </div>
+                      </div>
+
+                      {product.usage.warning && (
+                        <p className="text-xs text-[#8E939C] leading-relaxed border-t border-[#E5E7EB] pt-2.5">
+                          {product.usage.warning}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {product.nutritionFacts && (
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowNutrition(!showNutrition)}
+                aria-expanded={showNutrition}
+                className="w-full py-4 flex items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] cursor-pointer hover:text-[#3B82F6] transition-colors text-left"
+              >
+                <span>Tabla nutricional</span>
+                <ChevronDown
+                  className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                    showNutrition ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              <AnimatePresence initial={false}>
+                {showNutrition && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="pb-5 text-xs space-y-2 text-[#525866]">
+                      <div className="flex justify-between font-semibold text-[#111111]">
+                        <span>Porción sugerida</span>
+                        <span>{product.nutritionFacts.servingSize}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Calorías</span>
+                        <span className="font-semibold text-[#111111]">
+                          {product.nutritionFacts.calories}
+                        </span>
+                      </div>
+                      {product.nutritionFacts.items.map((item, idx) => (
+                        <div key={idx} className="flex justify-between">
+                          <span>{item.name}</span>
+                          <span className="font-semibold text-[#111111]">
+                            {item.amount}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
+          )}
+
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowShipping(!showShipping)}
+              aria-expanded={showShipping}
+              className="w-full py-4 flex items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] cursor-pointer hover:text-[#3B82F6] transition-colors text-left"
+            >
+              <span>Envíos y garantía</span>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                  showShipping ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            <AnimatePresence initial={false}>
+              {showShipping && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="pb-5 text-xs text-[#6B7280] space-y-1.5">
+                    <p>Despacho inmediato dentro de las primeras 24 horas.</p>
+                    <p>Número de seguimiento por email y WhatsApp.</p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </section>
       </div>
