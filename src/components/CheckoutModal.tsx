@@ -139,7 +139,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/35 backdrop-blur-[3px]"
+            className="fixed inset-0 bg-black/35 dark:bg-black/70 backdrop-blur-[3px]"
             onClick={onClose}
           />
 
@@ -148,17 +148,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-white text-[#111111] w-full max-w-3xl rounded-[28px] shadow-[0_30px_80px_rgba(0,0,0,0.2)] relative overflow-hidden z-10"
+            className="bg-white dark:bg-[#141418] dark:border dark:border-[#26262E] text-[#111111] dark:text-[#F5F5F7] w-full max-w-3xl rounded-[28px] shadow-[0_30px_80px_rgba(0,0,0,0.2)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.65)] relative overflow-hidden z-10"
           >
             {/* Header */}
-            <div className="px-6 sm:px-8 py-5 border-b border-[#EFEFEF] flex items-center justify-between">
-              <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#111111]">
+            <div className="px-6 sm:px-8 py-5 border-b border-[#EFEFEF] dark:border-[#23232A] flex items-center justify-between">
+              <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#111111] dark:text-[#F5F5F7]">
                 Checkout · NEOSUPP
               </span>
               <button
                 onClick={onClose}
                 aria-label="Cerrar checkout"
-                className="p-2 -mr-2 text-[#9CA3AF] hover:text-[#111111] transition-colors cursor-pointer"
+                className="p-2 -mr-2 text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" strokeWidth={1.8} />
               </button>
@@ -166,16 +166,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
             {step === 'form' && (
               <form onSubmit={handleSubmitOrder} className="p-6 sm:p-8 space-y-6">
-                <div className="flex items-end justify-between border-b border-[#F3F4F6] pb-4 gap-4">
+                <div className="flex items-end justify-between border-b border-[#F3F4F6] dark:border-[#23232A] pb-4 gap-4">
                   <div>
-                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] uppercase leading-none">
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] dark:text-[#F5F5F7] uppercase leading-none">
                       Despacho y pago
                     </h2>
-                    <p className="text-xs text-[#8E939C] mt-1.5">
+                    <p className="text-xs text-[#8E939C] dark:text-[#9CA3AF] mt-1.5">
                       Completa tus datos para confirmar tu orden por WhatsApp.
                     </p>
                   </div>
-                  <span className="font-display text-2xl font-bold text-[#111111] tabular-nums hidden sm:block">
+                  <span className="font-display text-2xl font-bold text-[#111111] dark:text-[#F5F5F7] tabular-nums hidden sm:block">
                     {formatPrice(grandTotal)}
                   </span>
                 </div>
@@ -183,18 +183,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {/* Shipping */}
                   <div className="space-y-4">
-                    <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#8E939C] block">
+                    <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#8E939C] dark:text-[#9CA3AF] block">
                       01 · Envío
                     </span>
 
-                    <div className="flex gap-2 bg-[#F3F4F6] p-1 rounded-full">
+                    <div className="flex gap-2 bg-[#F3F4F6] dark:bg-[#1E1E24] p-1 rounded-full">
                       <button
                         type="button"
                         onClick={() => setFormData({ ...formData, deliveryMethod: 'sucre' })}
                         className={`flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                           formData.deliveryMethod === 'sucre'
-                            ? 'bg-[#111111] text-white'
-                            : 'text-[#6B7280] hover:text-[#111111]'
+                            ? 'bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D]'
+                            : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         Delivery Sucre
@@ -210,8 +210,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         }}
                         className={`flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                           formData.deliveryMethod === 'nacional'
-                            ? 'bg-[#111111] text-white'
-                            : 'text-[#6B7280] hover:text-[#111111]'
+                            ? 'bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D]'
+                            : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         Envío Nacional
@@ -220,51 +220,51 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                     <div className="space-y-3 text-xs">
                       <div>
-                        <label className="text-[#6B7280] block mb-1.5 font-medium">Nombre completo</label>
+                        <label className="text-[#6B7280] dark:text-[#9CA3AF] block mb-1.5 font-medium">Nombre completo</label>
                         <input
                           type="text"
                           required
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                          className="w-full bg-[#F8F9FA] dark:bg-[#0E0E12] border border-[#E5E7EB] dark:border-[#2A2A32] rounded-full px-4 py-2.5 text-[#111111] dark:text-[#F5F5F7] focus:border-[#111111] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#191920] focus:outline-none transition-colors"
                         />
                       </div>
                       <div>
-                        <label className="text-[#6B7280] block mb-1.5 font-medium">Email</label>
+                        <label className="text-[#6B7280] dark:text-[#9CA3AF] block mb-1.5 font-medium">Email</label>
                         <input
                           type="email"
                           required
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                          className="w-full bg-[#F8F9FA] dark:bg-[#0E0E12] border border-[#E5E7EB] dark:border-[#2A2A32] rounded-full px-4 py-2.5 text-[#111111] dark:text-[#F5F5F7] focus:border-[#111111] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#191920] focus:outline-none transition-colors"
                         />
                       </div>
                       <div>
-                        <label className="text-[#6B7280] block mb-1.5 font-medium">Teléfono móvil</label>
+                        <label className="text-[#6B7280] dark:text-[#9CA3AF] block mb-1.5 font-medium">Teléfono móvil</label>
                         <input
                           type="tel"
                           required
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                          className="w-full bg-[#F8F9FA] dark:bg-[#0E0E12] border border-[#E5E7EB] dark:border-[#2A2A32] rounded-full px-4 py-2.5 text-[#111111] dark:text-[#F5F5F7] focus:border-[#111111] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#191920] focus:outline-none transition-colors"
                         />
                       </div>
 
                       {formData.deliveryMethod === 'sucre' ? (
                         <>
                           <div>
-                            <label className="text-[#6B7280] block mb-1.5 font-medium">Dirección de entrega</label>
+                            <label className="text-[#6B7280] dark:text-[#9CA3AF] block mb-1.5 font-medium">Dirección de entrega</label>
                             <input
                               type="text"
                               required
                               placeholder="Ej. Calle Junín #123"
                               value={formData.address}
                               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                              className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] placeholder-[#9CA3AF] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                              className="w-full bg-[#F8F9FA] dark:bg-[#0E0E12] border border-[#E5E7EB] dark:border-[#2A2A32] rounded-full px-4 py-2.5 text-[#111111] dark:text-[#F5F5F7] placeholder-[#9CA3AF] dark:placeholder-[#52525B] focus:border-[#111111] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#191920] focus:outline-none transition-colors"
                             />
                           </div>
                           <div>
-                            <label className="text-[#6B7280] block mb-1.5 font-medium">
+                            <label className="text-[#6B7280] dark:text-[#9CA3AF] block mb-1.5 font-medium">
                               Enlace de Google Maps (opcional)
                             </label>
                             <input
@@ -272,32 +272,32 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                               placeholder="https://maps.google.com/..."
                               value={formData.mapsLink || ''}
                               onChange={(e) => setFormData({ ...formData, mapsLink: e.target.value })}
-                              className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] placeholder-[#9CA3AF] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                              className="w-full bg-[#F8F9FA] dark:bg-[#0E0E12] border border-[#E5E7EB] dark:border-[#2A2A32] rounded-full px-4 py-2.5 text-[#111111] dark:text-[#F5F5F7] placeholder-[#9CA3AF] dark:placeholder-[#52525B] focus:border-[#111111] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#191920] focus:outline-none transition-colors"
                             />
                           </div>
                         </>
                       ) : (
                         <>
                           <div>
-                            <label className="text-[#6B7280] block mb-1.5 font-medium">Departamento / Ciudad</label>
+                            <label className="text-[#6B7280] dark:text-[#9CA3AF] block mb-1.5 font-medium">Departamento / Ciudad</label>
                             <input
                               type="text"
                               required
                               placeholder="Ej. La Paz, Cochabamba..."
                               value={formData.city}
                               onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                              className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] placeholder-[#9CA3AF] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                              className="w-full bg-[#F8F9FA] dark:bg-[#0E0E12] border border-[#E5E7EB] dark:border-[#2A2A32] rounded-full px-4 py-2.5 text-[#111111] dark:text-[#F5F5F7] placeholder-[#9CA3AF] dark:placeholder-[#52525B] focus:border-[#111111] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#191920] focus:outline-none transition-colors"
                             />
                           </div>
                           <div>
-                            <label className="text-[#6B7280] block mb-1.5 font-medium">Agencia o terminal</label>
+                            <label className="text-[#6B7280] dark:text-[#9CA3AF] block mb-1.5 font-medium">Agencia o terminal</label>
                             <input
                               type="text"
                               required
                               placeholder="Ej. Terminal de buses"
                               value={formData.address}
                               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                              className="w-full bg-[#F8F9FA] border border-[#E5E7EB] rounded-full px-4 py-2.5 text-[#111111] placeholder-[#9CA3AF] focus:border-[#111111] focus:bg-white focus:outline-none transition-colors"
+                              className="w-full bg-[#F8F9FA] dark:bg-[#0E0E12] border border-[#E5E7EB] dark:border-[#2A2A32] rounded-full px-4 py-2.5 text-[#111111] dark:text-[#F5F5F7] placeholder-[#9CA3AF] dark:placeholder-[#52525B] focus:border-[#111111] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#191920] focus:outline-none transition-colors"
                             />
                           </div>
                         </>
@@ -307,7 +307,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                   {/* Payment */}
                   <div className="space-y-4">
-                    <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#8E939C] block">
+                    <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#8E939C] dark:text-[#9CA3AF] block">
                       02 · Método de pago
                     </span>
 
@@ -317,8 +317,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         onClick={() => setFormData({ ...formData, paymentMethod: 'qr' })}
                         className={`p-3.5 rounded-2xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                           formData.paymentMethod === 'qr' || formData.paymentMethod === 'studio'
-                            ? 'bg-[#111111] text-white border-[#111111]'
-                            : 'bg-[#F8F9FA] text-[#6B7280] border-[#E5E7EB] hover:text-[#111111]'
+                            ? 'bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D] border-[#111111] dark:border-[#F5F5F7]'
+                            : 'bg-[#F8F9FA] dark:bg-[#1C1C22] text-[#6B7280] dark:text-[#9CA3AF] border-[#E5E7EB] dark:border-[#2A2A32] hover:text-[#111111] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         <QrCode className="w-5 h-5" />
@@ -331,8 +331,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           onClick={() => setFormData({ ...formData, paymentMethod: 'pago_destino' })}
                           className={`p-3.5 rounded-2xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                             formData.paymentMethod === 'pago_destino'
-                              ? 'bg-[#111111] text-white border-[#111111]'
-                              : 'bg-[#F8F9FA] text-[#6B7280] border-[#E5E7EB] hover:text-[#111111]'
+                              ? 'bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D] border-[#111111] dark:border-[#F5F5F7]'
+                              : 'bg-[#F8F9FA] dark:bg-[#1C1C22] text-[#6B7280] dark:text-[#9CA3AF] border-[#E5E7EB] dark:border-[#2A2A32] hover:text-[#111111] dark:hover:text-[#F5F5F7]'
                           }`}
                         >
                           <CheckCircle2 className="w-5 h-5" />
@@ -342,8 +342,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </div>
 
                     {(formData.paymentMethod === 'qr' || formData.paymentMethod === 'studio') && (
-                      <div className="p-4 bg-[#F8F9FA] rounded-2xl flex flex-col items-center gap-3 text-xs">
-                        <div className="w-40 h-40 bg-white rounded-xl p-2 flex items-center justify-center border border-[#EFEFEF]">
+                      <div className="p-4 bg-[#F8F9FA] dark:bg-[#1C1C22] rounded-2xl flex flex-col items-center gap-3 text-xs">
+                        <div className="w-40 h-40 bg-white rounded-xl p-2 flex items-center justify-center border border-[#EFEFEF] dark:border-[#2E2E36]">
                           <img
                             src="/images/products/pago-qr.jpeg"
                             alt="Código QR de Pago"
@@ -353,21 +353,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             }}
                           />
                         </div>
-                        <p className="text-[#111111] font-semibold">Escanea para pagar</p>
-                        <p className="text-[#8E939C] text-center max-w-[210px] leading-relaxed">
+                        <p className="text-[#111111] dark:text-[#F5F5F7] font-semibold">Escanea para pagar</p>
+                        <p className="text-[#8E939C] dark:text-[#9CA3AF] text-center max-w-[210px] leading-relaxed">
                           Envía el comprobante por WhatsApp al confirmar tu orden.
                         </p>
                       </div>
                     )}
 
-                    <div className="pt-2 border-t border-[#F0F1F3]">
-                      <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#8E939C] block mb-2">
+                    <div className="pt-2 border-t border-[#F0F1F3] dark:border-[#23232A]">
+                      <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#8E939C] dark:text-[#9CA3AF] block mb-2">
                         03 · Comprobante
                       </span>
 
                       {formData.paymentMethod === 'pago_destino' ? (
-                        <div className="p-3 rounded-2xl bg-[#F8F9FA] flex items-center justify-center gap-2 text-xs text-[#6B7280]">
-                          <ShieldCheck className="w-4 h-4 text-[#111111]" />
+                        <div className="p-3 rounded-2xl bg-[#F8F9FA] dark:bg-[#1C1C22] flex items-center justify-center gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                          <ShieldCheck className="w-4 h-4 text-[#111111] dark:text-[#F5F5F7]" />
                           <span>No requerido para pago en destino</span>
                         </div>
                       ) : (
@@ -385,8 +385,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           <div
                             className={`p-3.5 rounded-2xl border border-dashed flex items-center justify-center gap-2 text-xs font-medium transition-colors ${
                               formData.receiptName
-                                ? 'border-[#3B82F6] bg-[#EFF6FF] text-[#1D4ED8]'
-                                : 'border-[#D4D7DD] text-[#6B7280] hover:border-[#111111] hover:text-[#111111]'
+                                ? 'border-[#3B82F6] bg-[#EFF6FF] dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#93C5FD]'
+                                : 'border-[#D4D7DD] dark:border-[#3F3F46] text-[#6B7280] dark:text-[#9CA3AF] hover:border-[#111111] dark:hover:border-[#F5F5F7] hover:text-[#111111] dark:hover:text-[#F5F5F7]'
                             }`}
                           >
                             {formData.receiptName ? (
@@ -408,18 +408,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
 
                 {/* Order Summary */}
-                <div className="border-t border-[#EFEFEF] pt-4 space-y-2">
-                  <div className="flex justify-between items-center text-xs text-[#8E939C]">
+                <div className="border-t border-[#EFEFEF] dark:border-[#23232A] pt-4 space-y-2">
+                  <div className="flex justify-between items-center text-xs text-[#8E939C] dark:text-[#9CA3AF]">
                     <span>Artículos ({items.length})</span>
                     {promoCode && (
-                      <span className="text-[#3B82F6] font-semibold">
+                      <span className="text-[#3B82F6] dark:text-[#60A5FA] font-semibold">
                         Promo {promoCode}
                       </span>
                     )}
                   </div>
                   <div className="max-h-24 overflow-y-auto space-y-1">
                     {items.map((item, idx) => (
-                      <div key={idx} className="flex justify-between text-xs text-[#374151]">
+                      <div key={idx} className="flex justify-between text-xs text-[#374151] dark:text-[#D1D5DB]">
                         <span>
                           {item.quantity}× {item.product.name} ({item.size})
                         </span>
@@ -433,8 +433,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                 {/* Footer Actions */}
                 <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 pt-2">
-                  <span className="flex items-center gap-1.5 text-xs text-[#8E939C]">
-                    <ShieldCheck className="w-4 h-4 text-[#111111]" />
+                  <span className="flex items-center gap-1.5 text-xs text-[#8E939C] dark:text-[#9CA3AF]">
+                    <ShieldCheck className="w-4 h-4 text-[#111111] dark:text-[#F5F5F7]" />
                     <span>Confirmación segura vía WhatsApp</span>
                   </span>
 
@@ -442,7 +442,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <button
                       type="button"
                       onClick={onClose}
-                      className="px-6 py-3 rounded-full text-xs font-semibold text-[#6B7280] hover:text-[#111111] transition-colors cursor-pointer"
+                      className="px-6 py-3 rounded-full text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] transition-colors cursor-pointer"
                     >
                       Cancelar
                     </button>
@@ -460,11 +460,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
             {step === 'processing' && (
               <div className="p-16 text-center space-y-5">
-                <div className="w-12 h-12 border-2 border-[#E5E7EB] border-t-[#3B82F6] rounded-full animate-spin mx-auto" />
-                <h3 className="font-display text-2xl font-bold text-[#111111] uppercase">
+                <div className="w-12 h-12 border-2 border-[#E5E7EB] dark:border-[#2E2E36] border-t-[#3B82F6] rounded-full animate-spin mx-auto" />
+                <h3 className="font-display text-2xl font-bold text-[#111111] dark:text-[#F5F5F7] uppercase">
                   Procesando pedido
                 </h3>
-                <p className="text-xs text-[#8E939C]">
+                <p className="text-xs text-[#8E939C] dark:text-[#9CA3AF]">
                   Redirigiendo a WhatsApp para finalizar tu compra...
                 </p>
               </div>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
@@ -13,17 +14,31 @@
     --editorial-accent-hover: #2563EB;
   }
 
+  .dark {
+    --editorial-bg: #0B0B0D;
+    --editorial-surface: #141417;
+    --editorial-ink: #F5F5F7;
+    --editorial-muted: #9CA3AF;
+    --editorial-watermark: #18181D;
+    --editorial-accent: #3B82F6;
+    --editorial-accent-hover: #60A5FA;
+  }
+
   html {
-    background-color: #FFFFFF;
-    color: #111111;
+    background-color: var(--editorial-bg);
+    color: var(--editorial-ink);
     color-scheme: light;
     scroll-behavior: auto;
   }
 
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
     font-family: var(--font-body);
-    background-color: #FFFFFF;
-    color: #111111;
+    background-color: var(--editorial-bg);
+    color: var(--editorial-ink);
     letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -69,7 +84,7 @@
   color: #FFFFFF;
   border-radius: 9999px;
   box-shadow: 0 10px 24px -4px rgba(17, 17, 17, 0.28);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, color 0.2s ease;
 }
 
 .editorial-black-fab:hover {
@@ -77,14 +92,37 @@
   transform: scale(1.06);
 }
 
+.dark .editorial-black-fab {
+  background-color: #F5F5F7;
+  color: #0B0B0D;
+  box-shadow: 0 10px 26px -4px rgba(0, 0, 0, 0.65);
+}
+
+.dark .editorial-black-fab:hover {
+  background-color: #FFFFFF;
+}
+
 /* Realistic floor shadow under floating supplement tubs (GPU-friendly single filter) */
 .editorial-tub-shadow {
   filter: drop-shadow(0 18px 22px rgba(17, 17, 17, 0.13));
 }
 
+.dark .editorial-tub-shadow {
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.62));
+}
+
+.dark .editorial-stage-glow {
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 45%, transparent 72%);
+}
+
 .editorial-floor-oval {
   background: radial-gradient(ellipse at center, rgba(17, 17, 17, 0.16) 0%, rgba(17, 17, 17, 0.05) 52%, transparent 75%);
   filter: blur(6px);
+}
+
+.dark .editorial-floor-oval {
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.55) 48%, transparent 75%);
+  filter: blur(8px);
 }
 
 .editorial-tub-reflection {
@@ -97,11 +135,15 @@
   filter: blur(1px);
 }
 
+.dark .editorial-tub-reflection {
+  opacity: 0.2;
+}
+
 /* Giant vertical rotated background wordmark */
 .editorial-vertical-word {
   font-family: var(--font-display);
   font-weight: 800;
-  color: #EAECEF;
+  color: var(--editorial-watermark);
   letter-spacing: 0.04em;
   line-height: 0.85;
   text-transform: uppercase;
@@ -144,13 +186,25 @@
   background: #F8F9FA;
 }
 
+.dark ::-webkit-scrollbar-track {
+  background: #0B0B0D;
+}
+
 ::-webkit-scrollbar-thumb {
   background: #D4D7DD;
   border-radius: 9999px;
 }
 
+.dark ::-webkit-scrollbar-thumb {
+  background: #2C2C33;
+}
+
 ::-webkit-scrollbar-thumb:hover {
   background: #9CA3AF;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4B5563;
 }
 
 /* Legacy utility remapping so no dark brutalist artifacts remain */
@@ -181,12 +235,12 @@
 .barcode-dark {
   background-image: repeating-linear-gradient(
     90deg,
-    #111111,
-    #111111 1.5px,
+    var(--editorial-ink),
+    var(--editorial-ink) 1.5px,
     transparent 1.5px,
     transparent 4px,
-    #111111 4px,
-    #111111 6px,
+    var(--editorial-ink) 4px,
+    var(--editorial-ink) 6px,
     transparent 6px,
     transparent 9px
   );

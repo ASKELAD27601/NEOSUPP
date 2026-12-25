@@ -81,7 +81,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
     Math.round(((original - current) / original) * 100);
 
   return (
-    <div className="relative w-full bg-white text-[#111111] overflow-hidden">
+    <div className="relative w-full bg-white dark:bg-[#0B0B0D] text-[#111111] dark:text-[#F5F5F7] overflow-hidden transition-colors duration-200">
       <div
         aria-hidden="true"
         className="editorial-vertical-word absolute left-4 md:left-[8%] top-28 text-[96px] md:text-[170px] z-0 opacity-75"
@@ -91,20 +91,20 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
 
       <div className="relative z-10 max-w-[1320px] mx-auto px-5 md:px-10 py-14 md:py-20 space-y-16">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#EFEFEF] pb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#EFEFEF] dark:border-[#232329] pb-8">
           <div className="space-y-3 max-w-2xl">
-            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8E939C] block">
+            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8E939C] dark:text-[#9CA3AF] block">
               Ofertas Vigentes · {currentMonthLabel}
             </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#111111] uppercase tracking-tight leading-[1.04]">
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#111111] dark:text-[#F5F5F7] uppercase tracking-tight leading-[1.04]">
               <TextAnimation divideBy="word">Promociones y Descuentos del Mes</TextAnimation>
             </h1>
-            <p className="text-sm text-[#525866] leading-relaxed">
+            <p className="text-sm text-[#525866] dark:text-[#9CA3AF] leading-relaxed">
               Precios especiales por tiempo limitado en fórmulas seleccionadas, cupones activos para usar en el carrito y envío gratuito en pedidos desde 250 Bs.
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2.5 bg-[#F8F9FA] border border-[#ECEEEF] px-4 py-2.5 rounded-full text-xs font-medium text-[#111111] shrink-0 w-fit">
+          <div className="inline-flex items-center gap-2.5 bg-[#F8F9FA] dark:bg-[#141418] border border-[#ECEEEF] dark:border-[#26262E] px-4 py-2.5 rounded-full text-xs font-medium text-[#111111] dark:text-[#F5F5F7] shrink-0 w-fit">
             <Truck className="w-4 h-4 text-[#3B82F6]" strokeWidth={1.8} />
             <span>Envío gratis desde 250 Bs.</span>
           </div>
@@ -116,46 +116,50 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#F8F9FA] rounded-[28px] p-7 sm:p-10 md:p-12 border border-[#ECEEEF]"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#F8F9FA] dark:bg-[#141418] rounded-[28px] p-7 sm:p-10 md:p-12 border border-[#ECEEEF] dark:border-[#26262E]"
           >
             <div className="lg:col-span-5 flex items-center justify-center relative py-2">
-              <span className="absolute top-0 left-0 bg-[#111111] text-white text-[10px] font-bold tracking-[0.18em] uppercase px-3.5 py-1.5 rounded-full">
+              <div
+                aria-hidden="true"
+                className="editorial-stage-glow pointer-events-none absolute inset-4 rounded-full"
+              />
+              <span className="absolute top-0 left-0 z-10 bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D] text-[10px] font-bold tracking-[0.18em] uppercase px-3.5 py-1.5 rounded-full">
                 -{calcPercent(featuredPromo.originalPrice, featuredPromo.price)}% OFF
               </span>
               <img
                 src={featuredPromo.image}
                 alt={featuredPromo.name}
                 onClick={() => onSelectProduct(featuredPromo.id)}
-                className="max-h-64 sm:max-h-72 w-auto object-contain editorial-tub-shadow cursor-pointer transition-transform duration-500 hover:scale-105"
+                className="relative z-10 max-h-64 sm:max-h-72 w-auto object-contain editorial-tub-shadow cursor-pointer transition-transform duration-500 hover:scale-105"
               />
             </div>
 
             <div className="lg:col-span-7 space-y-5">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] uppercase text-[#3B82F6]">
+                <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] uppercase text-[#3B82F6] dark:text-[#60A5FA]">
                   <Tag className="w-3.5 h-3.5" />
                   <span>Promo Destacada del Mes</span>
                 </div>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase text-[#111111] tracking-tight">
+                <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase text-[#111111] dark:text-[#F5F5F7] tracking-tight">
                   {featuredPromo.name}
                 </h2>
-                <p className="text-xs uppercase tracking-[0.16em] text-[#8E939C] font-semibold">
+                <p className="text-xs uppercase tracking-[0.16em] text-[#8E939C] dark:text-[#9CA3AF] font-semibold">
                   {featuredPromo.brand || 'NEOSUPP'} · {featuredPromo.subtitle}
                 </p>
               </div>
 
-              <p className="text-sm text-[#525866] leading-relaxed max-w-xl">
+              <p className="text-sm text-[#525866] dark:text-[#A1A1AA] leading-relaxed max-w-xl">
                 {featuredPromo.description}
               </p>
 
               <div className="flex flex-wrap items-baseline gap-4 pt-1">
-                <span className="font-display text-4xl font-bold text-[#111111] tabular-nums">
+                <span className="font-display text-4xl font-bold text-[#111111] dark:text-[#F5F5F7] tabular-nums">
                   {formatPrice(featuredPromo.price, featuredPromo.currency)}
                 </span>
-                <span className="text-base text-[#9CA3AF] line-through tabular-nums">
+                <span className="text-base text-[#9CA3AF] dark:text-[#52525B] line-through tabular-nums">
                   {formatPrice(featuredPromo.originalPrice, featuredPromo.currency)}
                 </span>
-                <span className="text-xs font-semibold text-[#111111] bg-white border border-[#E5E7EB] px-3 py-1 rounded-full">
+                <span className="text-xs font-semibold text-[#111111] dark:text-[#F5F5F7] bg-white dark:bg-[#1E1E24] border border-[#E5E7EB] dark:border-[#2E2E36] px-3 py-1 rounded-full">
                   Ahorras {formatPrice(featuredPromo.originalPrice - featuredPromo.price, featuredPromo.currency)}
                 </span>
               </div>
@@ -178,7 +182,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectProduct(featuredPromo.id)}
-                  className="px-6 py-3 rounded-full border border-[#D4D7DD] text-xs font-semibold text-[#111111] hover:border-[#111111] transition-colors cursor-pointer"
+                  className="px-6 py-3 rounded-full border border-[#D4D7DD] dark:border-[#3F3F46] text-xs font-semibold text-[#111111] dark:text-[#F5F5F7] hover:border-[#111111] dark:hover:border-[#F5F5F7] transition-colors cursor-pointer"
                 >
                   Ver especificaciones
                 </button>
@@ -191,14 +195,14 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
         <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#8E939C] block">
+              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#8E939C] dark:text-[#9CA3AF] block">
                 Cupones aplicables en carrito
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#111111] tracking-tight mt-1">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#111111] dark:text-[#F5F5F7] tracking-tight mt-1">
                 Códigos de descuento activos
               </h2>
             </div>
-            <span className="text-xs text-[#8E939C]">
+            <span className="text-xs text-[#8E939C] dark:text-[#9CA3AF]">
               Copia e ingresa tu código al abrir el carrito
             </span>
           </div>
@@ -212,28 +216,28 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                  className="bg-white border border-[#ECEEEF] rounded-[24px] p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[#D4D7DD] transition-colors"
+                  className="bg-white dark:bg-[#141418] border border-[#ECEEEF] dark:border-[#26262E] rounded-[24px] p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[#D4D7DD] dark:hover:border-[#3F3F46] transition-colors"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="bg-[#111111] text-white text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full">
+                      <span className="bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D] text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full">
                         {offer.discountLabel}
                       </span>
-                      <span className="text-[11px] text-[#8E939C] font-medium">
+                      <span className="text-[11px] text-[#8E939C] dark:text-[#9CA3AF] font-medium">
                         {offer.minDetail}
                       </span>
                     </div>
 
-                    <h3 className="font-display text-xl font-bold text-[#111111] uppercase tracking-tight">
+                    <h3 className="font-display text-xl font-bold text-[#111111] dark:text-[#F5F5F7] uppercase tracking-tight">
                       {offer.title}
                     </h3>
-                    <p className="text-xs text-[#525866] leading-relaxed">
+                    <p className="text-xs text-[#525866] dark:text-[#9CA3AF] leading-relaxed">
                       {offer.description}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#F3F4F6]">
-                    <span className="font-display text-base font-extrabold tracking-[0.14em] text-[#111111]">
+                  <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#F3F4F6] dark:border-[#23232A]">
+                    <span className="font-display text-base font-extrabold tracking-[0.14em] text-[#111111] dark:text-[#F5F5F7]">
                       {offer.code}
                     </span>
 
@@ -243,7 +247,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
                       className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                         isCopied
                           ? 'bg-[#3B82F6] text-white'
-                          : 'bg-[#F3F4F6] text-[#111111] hover:bg-[#111111] hover:text-white'
+                          : 'bg-[#F3F4F6] dark:bg-[#1E1E24] text-[#111111] dark:text-[#F5F5F7] hover:bg-[#111111] dark:hover:bg-[#F5F5F7] hover:text-white dark:hover:text-[#0B0B0D]'
                       }`}
                     >
                       {isCopied ? (
@@ -267,16 +271,16 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
 
         {/* Discounted Products Grid */}
         <section className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#EFEFEF] pb-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#EFEFEF] dark:border-[#232329] pb-5">
             <div>
-              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#8E939C] block">
+              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#8E939C] dark:text-[#9CA3AF] block">
                 Precios rebajados
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#111111] tracking-tight mt-1">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#111111] dark:text-[#F5F5F7] tracking-tight mt-1">
                 Suplementos con descuento
               </h2>
             </div>
-            <span className="text-xs text-[#8E939C] tabular-nums">
+            <span className="text-xs text-[#8E939C] dark:text-[#9CA3AF] tabular-nums">
               {discountedProducts.length} promociones activas
             </span>
           </div>
@@ -290,13 +294,13 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                  className="group flex flex-col justify-between bg-white"
+                  className="group flex flex-col justify-between bg-transparent"
                 >
                   <div
                     onClick={() => onSelectProduct(product.id)}
-                    className="relative aspect-[4/4.2] bg-transparent rounded-[24px] flex items-center justify-center p-8 overflow-hidden cursor-pointer"
+                    className="relative aspect-[4/4.2] bg-transparent dark:bg-[#141418] dark:group-hover:bg-[#1A1A20] rounded-[24px] flex items-center justify-center p-8 overflow-hidden cursor-pointer transition-colors duration-300"
                   >
-                    <span className="absolute top-4 left-4 z-10 bg-[#111111] text-white text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full">
+                    <span className="absolute top-4 left-4 z-10 bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D] text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full">
                       -{discountPct}%
                     </span>
 
@@ -329,24 +333,24 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
                       onClick={() => onSelectProduct(product.id)}
                       className="cursor-pointer space-y-1"
                     >
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8E939C]">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8E939C] dark:text-[#9CA3AF]">
                         <span>{product.brand || product.series}</span>
-                        <span className="text-[#3B82F6] font-bold">
+                        <span className="text-[#3B82F6] dark:text-[#60A5FA] font-bold">
                           Ahorra {formatPrice(product.originalPrice! - product.price, product.currency)}
                         </span>
                       </div>
-                      <h3 className="font-display text-lg font-bold text-[#111111] uppercase leading-tight tracking-tight group-hover:text-[#3B82F6] transition-colors">
+                      <h3 className="font-display text-lg font-bold text-[#111111] dark:text-[#F5F5F7] uppercase leading-tight tracking-tight group-hover:text-[#3B82F6] dark:group-hover:text-[#60A5FA] transition-colors">
                         {product.name}
                       </h3>
-                      <p className="text-xs text-[#8E939C] line-clamp-1">{product.subtitle}</p>
+                      <p className="text-xs text-[#8E939C] dark:text-[#9CA3AF] line-clamp-1">{product.subtitle}</p>
                     </div>
 
                     <div className="flex items-center justify-between gap-3 pt-1">
                       <div className="flex items-baseline gap-2">
-                        <span className="text-lg font-bold text-[#111111] tabular-nums">
+                        <span className="text-lg font-bold text-[#111111] dark:text-[#F5F5F7] tabular-nums">
                           {formatPrice(product.price, product.currency)}
                         </span>
-                        <span className="text-xs text-[#B5B9C0] line-through tabular-nums">
+                        <span className="text-xs text-[#B5B9C0] dark:text-[#52525B] line-through tabular-nums">
                           {formatPrice(product.originalPrice!, product.currency)}
                         </span>
                       </div>

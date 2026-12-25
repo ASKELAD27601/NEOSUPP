@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShoppingBag, Search, X, ChevronRight } from 'lucide-react';
+import { ShoppingBag, Search, X, ChevronRight, Moon, Sun } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Product } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -15,6 +15,8 @@ interface NavbarProps {
   onOpenSearch: () => void;
   selectedCategory?: string;
   onSelectCategory?: (category: string) => void;
+  isDark: boolean;
+  onToggleTheme: () => void;
 }
 
 const CATEGORIES = [
@@ -41,6 +43,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSearch,
   selectedCategory = 'all',
   onSelectCategory,
+  isDark,
+  onToggleTheme,
 }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showCategories, setShowCategories] = useState(false);
@@ -67,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       {/* Minimal Editorial Header */}
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-transparent">
+      <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#0B0B0D]/90 backdrop-blur-md border-b border-transparent dark:border-[#1E1E24]/70 transition-colors duration-200">
         <div className="max-w-[1440px] mx-auto px-5 md:px-10 h-16 md:h-20 flex items-center justify-between gap-4">
           {/* Left: Minimal Brand Monogram (opens matte-black drawer) */}
           <div className="flex items-center gap-5 shrink-0">
@@ -75,10 +79,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Abrir menú"
-              className="group flex items-center gap-1 text-[#111111] hover:opacity-70 transition-opacity cursor-pointer whitespace-nowrap shrink-0 py-1.5"
+              className="group flex items-center gap-1 text-[#111111] dark:text-[#F5F5F7] hover:opacity-70 transition-opacity cursor-pointer whitespace-nowrap shrink-0 py-1.5"
             >
               <span className="font-display text-2xl md:text-[26px] font-extrabold tracking-tighter leading-none">
-                N<span className="text-[#111111]">+</span>
+                N<span className="text-[#111111] dark:text-[#F5F5F7]">+</span>
               </span>
             </button>
 
@@ -88,14 +92,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setActiveTab('shop');
                 onSelectProduct(null);
               }}
-              className="hidden sm:inline-flex text-[11px] font-semibold tracking-[0.22em] text-[#8E939C] hover:text-[#111111] uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex text-[11px] font-semibold tracking-[0.22em] text-[#8E939C] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               NEOSUPP
             </button>
           </div>
 
           {/* Center: Quiet Context Label */}
-          <div className="hidden md:flex items-center gap-6 text-[11px] font-medium tracking-[0.18em] uppercase text-[#8E939C]">
+          <div className="hidden md:flex items-center gap-6 text-[11px] font-medium tracking-[0.18em] uppercase text-[#8E939C] dark:text-[#9CA3AF]">
             <button
               type="button"
               onClick={() => {
@@ -105,8 +109,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === 'shop' && !selectedProductId && selectedCategory === 'all'
-                  ? 'text-[#111111]'
-                  : 'hover:text-[#111111]'
+                  ? 'text-[#111111] dark:text-[#F5F5F7]'
+                  : 'hover:text-[#111111] dark:hover:text-[#F5F5F7]'
               }`}
             >
               Products
@@ -118,7 +122,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSelectProduct(null);
               }}
               className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                activeTab === 'athletes' ? 'text-[#111111]' : 'hover:text-[#111111]'
+                activeTab === 'athletes'
+                  ? 'text-[#111111] dark:text-[#F5F5F7]'
+                  : 'hover:text-[#111111] dark:hover:text-[#F5F5F7]'
               }`}
             >
               Promos
@@ -130,7 +136,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSelectProduct(null);
               }}
               className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                activeTab === 'tickets' ? 'text-[#111111]' : 'hover:text-[#111111]'
+                activeTab === 'tickets'
+                  ? 'text-[#111111] dark:text-[#F5F5F7]'
+                  : 'hover:text-[#111111] dark:hover:text-[#F5F5F7]'
               }`}
             >
               Tickets
@@ -142,24 +150,40 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSelectProduct(null);
               }}
               className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                activeTab === 'about' ? 'text-[#111111]' : 'hover:text-[#111111]'
+                activeTab === 'about'
+                  ? 'text-[#111111] dark:text-[#F5F5F7]'
+                  : 'hover:text-[#111111] dark:hover:text-[#F5F5F7]'
               }`}
             >
               About
             </button>
           </div>
 
-          {/* Right: Clean Minimal Search + Cart */}
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          {/* Right: Clean Minimal Theme Toggle + Search + Cart */}
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <div className="hidden lg:block">
               <PWAInstallButton />
             </div>
 
             <button
               type="button"
+              onClick={onToggleTheme}
+              aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+              title={isDark ? 'Modo claro' : 'Modo oscuro'}
+              className="p-2 text-[#111111] dark:text-[#F5F5F7] hover:text-[#3B82F6] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+            >
+              {isDark ? (
+                <Sun className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              ) : (
+                <Moon className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={onOpenSearch}
               aria-label="Buscar productos"
-              className="p-2 text-[#111111] hover:text-[#3B82F6] transition-colors cursor-pointer"
+              className="p-2 text-[#111111] dark:text-[#F5F5F7] hover:text-[#3B82F6] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
             >
               <Search className="w-[18px] h-[18px]" strokeWidth={1.75} />
             </button>
@@ -168,7 +192,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenCart}
               aria-label="Abrir carrito"
-              className="relative p-2 flex items-center gap-1.5 text-[#111111] hover:text-[#3B82F6] transition-colors cursor-pointer"
+              className="relative p-2 flex items-center gap-1.5 text-[#111111] dark:text-[#F5F5F7] hover:text-[#3B82F6] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
             >
               <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.75} />
               <AnimatePresence>
@@ -201,7 +225,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 bg-black/30"
+              className="fixed inset-0 bg-black/30 dark:bg-black/60"
             />
 
             {/* Floating matte-black panel matching reference */}
@@ -210,7 +234,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-[300px] sm:w-[340px] max-w-[88vw] h-full sm:h-[calc(100vh-48px)] sm:my-6 sm:ml-6 bg-[#111111] text-white flex flex-col justify-between p-8 sm:p-10 shadow-[0_30px_60px_rgba(0,0,0,0.28)] overflow-y-auto no-scrollbar will-change-transform"
+              className="relative z-10 w-[300px] sm:w-[340px] max-w-[88vw] h-full sm:h-[calc(100vh-48px)] sm:my-6 sm:ml-6 bg-[#111111] dark:bg-[#141418] dark:border dark:border-[#26262E] text-white flex flex-col justify-between p-8 sm:p-10 shadow-[0_30px_60px_rgba(0,0,0,0.28)] dark:shadow-[0_30px_60px_rgba(0,0,0,0.65)] overflow-y-auto no-scrollbar will-change-transform"
             >
               {/* Top: Brand + Close */}
               <div className="flex items-center justify-between">
@@ -362,8 +386,34 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </nav>
 
-              {/* Bottom: Search + Cart + PWA */}
+              {/* Bottom: Theme + Search + Cart + PWA */}
               <div className="space-y-4 pt-6 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={onToggleTheme}
+                  className="w-full flex items-center justify-between text-[11px] tracking-[0.2em] uppercase text-white/75 hover:text-white transition-colors cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-3">
+                    {isDark ? (
+                      <Sun className="w-4 h-4 text-[#60A5FA]" strokeWidth={1.8} />
+                    ) : (
+                      <Moon className="w-4 h-4" strokeWidth={1.8} />
+                    )}
+                    <span>{isDark ? 'Modo claro' : 'Modo oscuro'}</span>
+                  </span>
+                  <span
+                    className={`w-9 h-5 rounded-full p-0.5 transition-colors ${
+                      isDark ? 'bg-[#3B82F6]' : 'bg-white/20'
+                    }`}
+                  >
+                    <span
+                      className={`block w-4 h-4 rounded-full bg-white transition-transform duration-200 ${
+                        isDark ? 'translate-x-4' : 'translate-x-0'
+                      }`}
+                    />
+                  </span>
+                </button>
+
                 <div className="flex items-center justify-between">
                   <button
                     type="button"

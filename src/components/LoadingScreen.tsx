@@ -52,7 +52,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
-          className="fixed inset-0 z-[100] bg-[#F7F7F6] flex items-center justify-center select-none px-6"
+          className="fixed inset-0 z-[100] bg-[#F7F7F6] dark:bg-[#0B0B0D] flex items-center justify-center select-none px-6"
           aria-label="Cargando NEOSUPP"
         >
           {/* Lockup container: smoothly slides N+ left and clips NEOSUPP without width layout reflow */}
@@ -70,7 +70,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
                 scale: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
                 x: { duration: 0.54, ease: [0.65, 0, 0.35, 1] },
               }}
-              className="font-display font-extrabold text-[#111111] text-[44px] sm:text-[54px] md:text-[62px] tracking-[-0.045em] leading-none shrink-0 flex items-center will-change-transform"
+              className="font-display font-extrabold text-[#111111] dark:text-[#F5F5F7] text-[44px] sm:text-[54px] md:text-[62px] tracking-[-0.045em] leading-none shrink-0 flex items-center will-change-transform"
             >
               <span>N</span>
               <span className="text-[0.82em] -ml-[0.02em] -translate-y-[0.04em]">+</span>
@@ -91,7 +91,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
                 initial={{ x: -14 }}
                 animate={{ x: revealWord ? 0 : -14 }}
                 transition={{ duration: 0.54, ease: [0.65, 0, 0.35, 1] }}
-                className="pl-4 sm:pl-6 text-[13px] sm:text-[16px] md:text-[18px] font-medium uppercase tracking-[0.34em] text-[#7A7E85] whitespace-nowrap leading-none will-change-transform"
+                className="pl-4 sm:pl-6 text-[13px] sm:text-[16px] md:text-[18px] font-medium uppercase tracking-[0.34em] text-[#7A7E85] dark:text-[#9CA3AF] whitespace-nowrap leading-none will-change-transform"
               >
                 NEOSUPP
               </motion.span>
