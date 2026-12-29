@@ -8,8 +8,10 @@
     }
   </style>
   <rect class="bg" width="1024" height="1024"/>
-  <g class="fg" transform="translate(512 512) scale(1.58) translate(-511.5 -511.5)">
-    <path d="M251 338H328L457 550V338H536V685H458L329 474V685H251Z"/>
-    <path d="M635 435H699V509H772V573H699V646H635V573H561V509H635Z"/>
+  <g class="fg" transform="translate(512 512) scale(1.38) translate(-511.5 -511.5)">
+    
+  <path d="M251 338H328L457 550V338H536V685H458L329 474V685H251Z"/>
+  <path d="M635 435H699V509H772V573H699V646H635V573H561V509H635Z"/>
+
   </g>
 </svg>
