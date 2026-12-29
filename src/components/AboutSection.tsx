@@ -32,7 +32,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onGoToShop }) => {
 
         {/* 3 Pillars Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#F8F9FA] dark:bg-[#141418] rounded-[24px] p-8 space-y-4">
+          <div className="liquid-glass-surface rounded-[24px] p-8 space-y-4">
             <Microscope className="w-7 h-7 text-[#111111] dark:text-[#F5F5F7]" strokeWidth={1.6} />
             <h2 className="font-display text-lg font-bold text-[#111111] dark:text-[#F5F5F7] uppercase">
               100% Micronizado HPLC
@@ -42,7 +42,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onGoToShop }) => {
             </p>
           </div>
 
-          <div className="bg-[#F8F9FA] dark:bg-[#141418] rounded-[24px] p-8 space-y-4">
+          <div className="liquid-glass-surface rounded-[24px] p-8 space-y-4">
             <Award className="w-7 h-7 text-[#111111] dark:text-[#F5F5F7]" strokeWidth={1.6} />
             <h2 className="font-display text-lg font-bold text-[#111111] dark:text-[#F5F5F7] uppercase">
               Transparencia total
@@ -52,7 +52,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onGoToShop }) => {
             </p>
           </div>
 
-          <div className="bg-[#F8F9FA] dark:bg-[#141418] rounded-[24px] p-8 space-y-4">
+          <div className="liquid-glass-surface rounded-[24px] p-8 space-y-4">
             <ShieldCheck className="w-7 h-7 text-[#111111] dark:text-[#F5F5F7]" strokeWidth={1.6} />
             <h2 className="font-display text-lg font-bold text-[#111111] dark:text-[#F5F5F7] uppercase">
               Estándar cGMP &amp; Lab

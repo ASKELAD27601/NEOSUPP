@@ -104,7 +104,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2.5 bg-[#F8F9FA] dark:bg-[#141418] border border-[#ECEEEF] dark:border-[#26262E] px-4 py-2.5 rounded-full text-xs font-medium text-[#111111] dark:text-[#F5F5F7] shrink-0 w-fit">
+          <div className="inline-flex items-center gap-2.5 liquid-glass-pill px-4 py-2.5 rounded-full text-xs font-medium text-[#111111] dark:text-[#F5F5F7] shrink-0 w-fit">
             <Truck className="w-4 h-4 text-[#3B82F6]" strokeWidth={1.8} />
             <span>Envío gratis desde 250 Bs.</span>
           </div>
@@ -116,7 +116,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#F8F9FA] dark:bg-[#141418] rounded-[28px] p-7 sm:p-10 md:p-12 border border-[#ECEEEF] dark:border-[#26262E]"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center liquid-glass-surface rounded-[28px] p-7 sm:p-10 md:p-12"
           >
             <div className="lg:col-span-5 flex items-center justify-center relative py-2">
               <div
@@ -216,7 +216,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                  className="bg-white dark:bg-[#141418] border border-[#ECEEEF] dark:border-[#26262E] rounded-[24px] p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[#D4D7DD] dark:hover:border-[#3F3F46] transition-colors"
+                  className="liquid-glass-surface rounded-[24px] p-6 sm:p-7 flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-0.5"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -298,7 +298,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
                 >
                   <div
                     onClick={() => onSelectProduct(product.id)}
-                    className="relative aspect-[4/4.2] bg-transparent dark:bg-[#141418] dark:group-hover:bg-[#1A1A20] rounded-[24px] flex items-center justify-center p-8 overflow-hidden cursor-pointer transition-colors duration-300"
+                    className="relative aspect-[4/4.2] liquid-glass-surface rounded-[24px] flex items-center justify-center p-8 overflow-hidden cursor-pointer transition-all duration-300 group-hover:scale-[1.01]"
                   >
                     <span className="absolute top-4 left-4 z-10 bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D] text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full">
                       -{discountPct}%

@@ -14,13 +14,24 @@ import { CheckoutModal } from './components/CheckoutModal';
 import { SearchModal } from './components/SearchModal';
 import { Footer } from './components/Footer';
 import { LoadingScreen } from './components/LoadingScreen';
+import { SwipeBackLayer } from './components/SwipeBackLayer';
+
+type ActiveTab = 'shop' | 'tickets' | 'athletes' | 'about' | 'rules';
+
+interface NavSnapshot {
+  activeTab: ActiveTab;
+  selectedProductId: string | null;
+  selectedCategory: string;
+}
 
 export default function App() {
   // Navigation & Product Selection
-  const [activeTab, setActiveTab] = useState<'shop' | 'tickets' | 'athletes' | 'about' | 'rules'>('shop');
-  // Default to the first product (Creatine Monohydrate) to immediately show the Obsidian product detail screen, with easy toggle to full catalog
+  const [activeTab, setActiveTab] = useState<ActiveTab>('shop');
+  // Default to the first product (combo-essentials) to immediately show the product detail screen, with easy toggle to full catalog
   const [selectedProductId, setSelectedProductId] = useState<string | null>('combo-essentials');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const navStackRef = React.useRef<NavSnapshot[]>([]);
+  const [historyDepth, setHistoryDepth] = useState<number>(0);
 
   // Cart & Modals State
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -36,14 +47,38 @@ export default function App() {
   const [showSplash, setShowSplash] = useState<boolean>(true);
   const handleSplashComplete = useCallback(() => setShowSplash(false), []);
 
-  // Theme state (persisted in localStorage)
-  const [isDark, setIsDark] = useState<boolean>(() => {
+  // Theme state: adapts to OS prefers-color-scheme by default, with manual override
+  const [themeMode, setThemeMode] = useState<'system' | 'light' | 'dark'>(() => {
     try {
-      return localStorage.getItem('neosupp-theme') === 'dark';
+      const saved = localStorage.getItem('neosupp-theme-mode');
+      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+      return 'system';
     } catch {
-      return false;
+      return 'system';
     }
   });
+
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setSystemPrefersDark(e.matches);
+    };
+    setSystemPrefersDark(mediaQuery.matches);
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+    mediaQuery.addListener(handleChange);
+    return () => mediaQuery.removeListener(handleChange);
+  }, []);
+
+  const isDark = themeMode === 'dark' || (themeMode === 'system' && systemPrefersDark);
 
   React.useEffect(() => {
     const root = document.documentElement;
@@ -55,15 +90,16 @@ export default function App() {
       root.style.colorScheme = 'light';
     }
     try {
-      localStorage.setItem('neosupp-theme', isDark ? 'dark' : 'light');
+      localStorage.setItem('neosupp-theme-mode', themeMode);
     } catch {
       // ignore storage errors
     }
-  }, [isDark]);
+  }, [isDark, themeMode]);
 
   const handleToggleTheme = useCallback(() => {
-    setIsDark((prev) => !prev);
-  }, []);
+    const nextIsDark = !isDark;
+    setThemeMode(nextIsDark === systemPrefersDark ? 'system' : nextIsDark ? 'dark' : 'light');
+  }, [isDark, systemPrefersDark]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -173,6 +209,121 @@ export default function App() {
     }
   };
 
+  const currentSnapshotRef = React.useRef<NavSnapshot>({
+    activeTab,
+    selectedProductId,
+    selectedCategory,
+  });
+  currentSnapshotRef.current = { activeTab, selectedProductId, selectedCategory };
+
+  const applySnapshot = useCallback((snap: NavSnapshot) => {
+    setActiveTab(snap.activeTab);
+    setSelectedProductId(snap.selectedProductId);
+    setSelectedCategory(snap.selectedCategory);
+  }, []);
+
+  const navigateTo = useCallback(
+    (partial: Partial<NavSnapshot>) => {
+      const prev = currentSnapshotRef.current;
+      const next: NavSnapshot = {
+        activeTab: partial.activeTab !== undefined ? partial.activeTab : prev.activeTab,
+        selectedProductId:
+          partial.selectedProductId !== undefined ? partial.selectedProductId : prev.selectedProductId,
+        selectedCategory:
+          partial.selectedCategory !== undefined ? partial.selectedCategory : prev.selectedCategory,
+      };
+      if (
+        prev.activeTab === next.activeTab &&
+        prev.selectedProductId === next.selectedProductId &&
+        prev.selectedCategory === next.selectedCategory
+      ) {
+        return;
+      }
+      navStackRef.current.push(prev);
+      setHistoryDepth(navStackRef.current.length);
+      applySnapshot(next);
+      try {
+        window.history.pushState(
+          { neosuppNav: next, neosuppDepth: navStackRef.current.length },
+          ''
+        );
+      } catch {
+        // ignore sandbox history errors
+      }
+    },
+    [applySnapshot]
+  );
+
+  // Sync browser back / trackpad swipe-back (popstate) and Alt+ArrowLeft shortcut
+  React.useEffect(() => {
+    try {
+      window.history.replaceState(
+        { neosuppNav: currentSnapshotRef.current, neosuppDepth: 0 },
+        ''
+      );
+    } catch {
+      // ignore sandbox history errors
+    }
+
+    const handlePopState = () => {
+      if (navStackRef.current.length > 0) {
+        const previous = navStackRef.current.pop()!;
+        setHistoryDepth(navStackRef.current.length);
+        applySnapshot(previous);
+        return;
+      }
+      // Fallback back to main catalog if returning from initial product/subview
+      const curr = currentSnapshotRef.current;
+      if (curr.selectedProductId !== null || curr.activeTab !== 'shop' || curr.selectedCategory !== 'all') {
+        applySnapshot({ activeTab: 'shop', selectedProductId: null, selectedCategory: 'all' });
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (navStackRef.current.length > 0) {
+          window.history.back();
+        } else {
+          handlePopState();
+        }
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [applySnapshot]);
+
+  const canGoBack =
+    historyDepth > 0 ||
+    selectedProductId !== null ||
+    activeTab !== 'shop' ||
+    selectedCategory !== 'all';
+
+  const handleGoBack = useCallback(() => {
+    if (navStackRef.current.length > 0) {
+      try {
+        window.history.back();
+        return;
+      } catch {
+        const previous = navStackRef.current.pop()!;
+        setHistoryDepth(navStackRef.current.length);
+        applySnapshot(previous);
+        return;
+      }
+    }
+    if (selectedProductId !== null || activeTab !== 'shop' || selectedCategory !== 'all') {
+      applySnapshot({ activeTab: 'shop', selectedProductId: null, selectedCategory: 'all' });
+      if (window.scrollY > 250) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  }, [activeTab, applySnapshot, selectedCategory, selectedProductId]);
+
   // Instant scroll-to-top whenever a product is selected so there is no scroll rolling
   React.useEffect(() => {
     if (selectedProductId) {
@@ -186,7 +337,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white dark:bg-[#0B0B0D] text-[#111111] dark:text-[#F5F5F7] flex flex-col justify-between selection:bg-[#3B82F6] selection:text-white transition-colors duration-200">
       {showSplash && <LoadingScreen onComplete={handleSplashComplete} />}
-      {/* Toast Notification Alert with Spring Animation */}
+      {/* Toast Notification Alert with Liquid Glass & Spring Animation */}
       <AnimatePresence>
         {toastMessage && (
           <motion.div
@@ -194,7 +345,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.94 }}
             transition={{ type: 'spring', damping: 26, stiffness: 360 }}
-            className="fixed bottom-20 right-6 z-50 bg-[#111111] dark:bg-[#1E1E24] text-white dark:text-[#F5F5F7] dark:border dark:border-[#2C2C34] text-xs font-medium px-5 py-3 rounded-full shadow-[0_14px_34px_rgba(17,17,17,0.28)] flex items-center gap-2.5"
+            className="fixed bottom-20 right-6 z-50 liquid-glass-pill text-[#111111] dark:text-[#F5F5F7] text-xs font-medium px-5 py-3 rounded-full flex items-center gap-2.5"
           >
             <span className="w-2 h-2 bg-[#3B82F6] rounded-full shrink-0"></span>
             <span>{toastMessage}</span>
@@ -205,17 +356,15 @@ export default function App() {
       {/* Obsidian Header Navigation */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab) => navigateTo({ activeTab: tab })}
         selectedProductId={selectedProductId}
         onSelectProduct={(id) => {
-          setSelectedProductId(id);
+          navigateTo({ selectedProductId: id });
           window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         }}
         selectedCategory={selectedCategory}
         onSelectCategory={(cat) => {
-          setSelectedCategory(cat);
-          setSelectedProductId(null);
-          setActiveTab('shop');
+          navigateTo({ selectedCategory: cat, selectedProductId: null, activeTab: 'shop' });
           if (window.scrollY > 250) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
@@ -225,150 +374,155 @@ export default function App() {
         onOpenCart={() => setIsCartOpen(true)}
         onOpenSearch={() => setIsSearchOpen(true)}
         isDark={isDark}
+        isSystemTheme={themeMode === 'system'}
         onToggleTheme={handleToggleTheme}
       />
 
-      {/* Main Viewport Routing with Smooth, Fast GPU Transitions */}
-      <main className="flex-1">
-        <AnimatePresence mode="wait">
-          {/* PRODUCT DETAIL VIEW */}
-          {activeTab === 'shop' && selectedProduct && (
-            <motion.div
-              key={`product-detail-${selectedProduct.id}`}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div>
-                <ProductDetailView
-                  product={selectedProduct}
-                  allProducts={PRODUCTS}
+      {/* Main Viewport Routing with Gestural Swipe-Back & Fast GPU Transitions */}
+      <SwipeBackLayer
+        canGoBack={canGoBack}
+        isBlocked={isCartOpen || isCheckoutOpen || isSearchOpen}
+        onGoBack={handleGoBack}
+      >
+        <main className="flex-1">
+          <AnimatePresence mode="wait">
+            {/* PRODUCT DETAIL VIEW */}
+            {activeTab === 'shop' && selectedProduct && (
+              <motion.div
+                key={`product-detail-${selectedProduct.id}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div>
+                  <ProductDetailView
+                    product={selectedProduct}
+                    allProducts={PRODUCTS}
+                    onSelectProduct={(id) => {
+                      navigateTo({ selectedProductId: id });
+                      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                    }}
+                    onAddToCart={handleAddToCart}
+                    onBuyNow={handleBuyNow}
+                  />
+
+                  {/* Bottom Related Catalog Preview */}
+                  <div className="border-t border-[#EFEFEF] dark:border-[#232329] bg-[#F8F9FA] dark:bg-[#111115] py-16 mt-12">
+                    <div className="max-w-[1440px] mx-auto px-5 md:px-10">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-10">
+                        <div>
+                          <span className="text-[11px] text-[#8E939C] dark:text-[#9CA3AF] uppercase tracking-[0.22em] block font-medium mb-1">
+                            Completa tu stack
+                          </span>
+                          <h3 className="font-display text-2xl md:text-3xl text-[#111111] dark:text-[#F5F5F7] uppercase tracking-tight">
+                            Otros suplementos
+                          </h3>
+                        </div>
+
+                        <button
+                          onClick={() => {
+                            navigateTo({ selectedProductId: null });
+                            if (window.scrollY > 250) {
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }
+                          }}
+                          className="text-xs text-[#111111] dark:text-[#F5F5F7] font-semibold tracking-[0.12em] uppercase border-b border-[#111111] dark:border-[#F5F5F7] pb-1 hover:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:border-[#3B82F6] dark:hover:border-[#60A5FA] transition-colors cursor-pointer w-fit"
+                        >
+                          Ver catálogo completo
+                        </button>
+                      </div>
+
+                      <ProductCatalog
+                        products={PRODUCTS.filter((p) => p.id !== selectedProduct.id)}
+                        onSelectProduct={(id) => {
+                          navigateTo({ selectedProductId: id });
+                          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                        }}
+                        onAddToCart={handleAddToCart}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* SHOP CATALOG GRID */}
+            {activeTab === 'shop' && !selectedProduct && (
+              <motion.div
+                key={`catalog-${selectedCategory}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <ProductCatalog
+                  products={PRODUCTS}
+                  selectedCategory={selectedCategory}
                   onSelectProduct={(id) => {
-                    setSelectedProductId(id);
+                    navigateTo({ selectedProductId: id });
                     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
                   }}
                   onAddToCart={handleAddToCart}
-                  onBuyNow={handleBuyNow}
                 />
+              </motion.div>
+            )}
 
-                {/* Bottom Related Catalog Preview */}
-                <div className="border-t border-[#EFEFEF] dark:border-[#232329] bg-[#F8F9FA] dark:bg-[#111115] py-16 mt-12">
-                  <div className="max-w-[1440px] mx-auto px-5 md:px-10">
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-10">
-                      <div>
-                        <span className="text-[11px] text-[#8E939C] dark:text-[#9CA3AF] uppercase tracking-[0.22em] block font-medium mb-1">
-                          Completa tu stack
-                        </span>
-                        <h3 className="font-display text-2xl md:text-3xl text-[#111111] dark:text-[#F5F5F7] uppercase tracking-tight">
-                          Otros suplementos
-                        </h3>
-                      </div>
+            {/* CLASS TICKETS & GENERAL RULES TAB (SDC SCREEN) */}
+            {(activeTab === 'tickets' || activeTab === 'rules') && (
+              <motion.div
+                key="tickets-view"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <ClassTicketsSection
+                  onAddTicketToCart={handleAddTicketToCart}
+                  onInstantBuyTicket={handleInstantBuyTicket}
+                />
+              </motion.div>
+            )}
 
-                      <button
-                        onClick={() => {
-                          setSelectedProductId(null);
-                          if (window.scrollY > 250) {
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }
-                        }}
-                        className="text-xs text-[#111111] dark:text-[#F5F5F7] font-semibold tracking-[0.12em] uppercase border-b border-[#111111] dark:border-[#F5F5F7] pb-1 hover:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:border-[#3B82F6] dark:hover:border-[#60A5FA] transition-colors cursor-pointer w-fit"
-                      >
-                        Ver catálogo completo
-                      </button>
-                    </div>
+            {/* MONTHLY PROMOTIONS & DISCOUNTS TAB */}
+            {activeTab === 'athletes' && (
+              <motion.div
+                key="promotions-view"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <PromotionsSection
+                  products={PRODUCTS}
+                  onSelectProduct={(id) => {
+                    navigateTo({ selectedProductId: id, activeTab: 'shop' });
+                    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                  }}
+                  onAddToCart={handleAddToCart}
+                />
+              </motion.div>
+            )}
 
-                    <ProductCatalog
-                      products={PRODUCTS.filter((p) => p.id !== selectedProduct.id)}
-                      onSelectProduct={(id) => {
-                        setSelectedProductId(id);
-                        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-                      }}
-                      onAddToCart={handleAddToCart}
-                    />
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* SHOP CATALOG GRID */}
-          {activeTab === 'shop' && !selectedProduct && (
-            <motion.div
-              key={`catalog-${selectedCategory}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <ProductCatalog
-                products={PRODUCTS}
-                selectedCategory={selectedCategory}
-                onSelectProduct={(id) => {
-                  setSelectedProductId(id);
-                  window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-                }}
-                onAddToCart={handleAddToCart}
-              />
-            </motion.div>
-          )}
-
-          {/* CLASS TICKETS & GENERAL RULES TAB (SDC SCREEN) */}
-          {(activeTab === 'tickets' || activeTab === 'rules') && (
-            <motion.div
-              key="tickets-view"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <ClassTicketsSection
-                onAddTicketToCart={handleAddTicketToCart}
-                onInstantBuyTicket={handleInstantBuyTicket}
-              />
-            </motion.div>
-          )}
-
-          {/* MONTHLY PROMOTIONS & DISCOUNTS TAB */}
-          {activeTab === 'athletes' && (
-            <motion.div
-              key="promotions-view"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <PromotionsSection
-                products={PRODUCTS}
-                onSelectProduct={(id) => {
-                  setSelectedProductId(id);
-                  setActiveTab('shop');
-                  window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-                }}
-                onAddToCart={handleAddToCart}
-              />
-            </motion.div>
-          )}
-
-          {/* ABOUT & MANIFESTO TAB */}
-          {activeTab === 'about' && (
-            <motion.div
-              key="about-view"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <AboutSection
-                onGoToShop={() => {
-                  setActiveTab('shop');
-                  setSelectedProductId(null);
-                }}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </main>
+            {/* ABOUT & MANIFESTO TAB */}
+            {activeTab === 'about' && (
+              <motion.div
+                key="about-view"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <AboutSection
+                  onGoToShop={() => {
+                    navigateTo({ activeTab: 'shop', selectedProductId: null });
+                  }}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </main>
+      </SwipeBackLayer>
 
       {/* Cart Slide-over Drawer */}
       <CartDrawer
@@ -397,42 +551,40 @@ export default function App() {
         products={PRODUCTS}
         tickets={CLASS_TICKETS}
         onSelectProduct={(id) => {
-          setSelectedProductId(id);
-          setActiveTab('shop');
+          navigateTo({ selectedProductId: id, activeTab: 'shop' });
           window.scrollTo({ top: 0, behavior: 'instant' });
         }}
         onSelectTicket={() => {
-          setActiveTab('tickets');
+          navigateTo({ activeTab: 'tickets', selectedProductId: null });
         }}
       />
 
       {/* Footer */}
       <Footer
-        onSelectCategory={(cat) => {
-          setActiveTab('shop');
-          setSelectedProductId(null);
+        onSelectCategory={() => {
+          navigateTo({ activeTab: 'shop', selectedProductId: null });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onOpenTickets={() => {
-          setActiveTab('tickets');
+          navigateTo({ activeTab: 'tickets', selectedProductId: null });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onOpenAthletes={() => {
-          setActiveTab('athletes');
+          navigateTo({ activeTab: 'athletes', selectedProductId: null });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onOpenAbout={() => {
-          setActiveTab('about');
+          navigateTo({ activeTab: 'about', selectedProductId: null });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
 
-      {/* Consultoria Profesional Floating CTA */}
+      {/* Consultoria Profesional Liquid Glass Floating CTA */}
       <a
         href="https://wa.me/59174409120?text=Hola%2C%20quisiera%20agendar%20una%20consulta%20con%20un%20profesional%20de%20NeoNutrition."
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-20 right-5 z-30 flex items-center justify-center gap-2 bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D] px-4 py-2.5 rounded-full shadow-[0_12px_28px_rgba(17,17,17,0.22)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.6)] hover:bg-[#3B82F6] dark:hover:bg-[#3B82F6] dark:hover:text-white transition-colors duration-200 text-[11px] font-medium tracking-[0.06em]"
+        className="fixed bottom-20 right-5 z-30 flex items-center justify-center gap-2 liquid-glass-pill text-[#111111] dark:text-[#F5F5F7] px-4 py-2.5 rounded-full hover:bg-[#3B82F6] hover:text-white hover:border-[#3B82F6] transition-all duration-200 text-[11px] font-semibold tracking-[0.06em]"
       >
         <MessageCircle className="w-3.5 h-3.5" strokeWidth={1.8} />
         <span className="hidden sm:inline">Consulta</span>

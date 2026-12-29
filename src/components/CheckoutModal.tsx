@@ -148,7 +148,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-white dark:bg-[#141418] dark:border dark:border-[#26262E] text-[#111111] dark:text-[#F5F5F7] w-full max-w-3xl rounded-[28px] shadow-[0_30px_80px_rgba(0,0,0,0.2)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.65)] relative overflow-hidden z-10"
+            className="liquid-glass-sheet border border-white/75 dark:border-white/10 text-[#111111] dark:text-[#F5F5F7] w-full max-w-3xl rounded-[28px] relative overflow-hidden z-10"
           >
             {/* Header */}
             <div className="px-6 sm:px-8 py-5 border-b border-[#EFEFEF] dark:border-[#23232A] flex items-center justify-between">

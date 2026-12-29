@@ -841,13 +841,12 @@ export const PRODUCTS: Product[] = [
     series: 'PERFORMANCE',
     category: 'pre-workout',
     brand: 'DRAGON PHARMA',
-    price: 290,
-    originalPrice: 400,
+    price: 400,
     currency: 'Bs.',
     rating: 4.9,
     reviewsCount: 140,
-    badge: '🔥 PROMO SEPTIEMBRE',
-    description: 'Aprovecha nuestra promoción por el mes de septiembre. Fórmula pre-entrenamiento sin estimulantes diseñada para un bombeo muscular extremo, vasodilatación máxima y enfoque cognitivo avanzado sin cafeína.',
+    badge: 'STIM-FREE PUMP',
+    description: 'Fórmula pre-entrenamiento sin estimulantes diseñada para un bombeo muscular extremo, vasodilatación máxima y enfoque cognitivo avanzado sin cafeína.',
     image: '/images/products/mrveinz-orange.png',
     flavors: ['ORANGE', 'MANGO', 'JACKED', 'KIWI SMASH'],
     currentFlavor: 'ORANGE',
@@ -866,13 +865,10 @@ export const PRODUCTS: Product[] = [
     sizes: ['40 SERVINGS'],
     currentSize: '40 SERVINGS',
     sizePrices: {
-      '40 SERVINGS': 290
-    },
-    sizeOriginalPrices: {
       '40 SERVINGS': 400
     },
     sizeSpecs: {
-      '40 SERVINGS': { servings: 40, netWt: '20/40 SERV', servingSize: '1 Scoop (9.5g) / 2 Scoops (19g)', jarHeight: '40 SERV', badge: '★ 290 Bs.' }
+      '40 SERVINGS': { servings: 40, netWt: '20/40 SERV', servingSize: '1 Scoop (9.5g) / 2 Scoops (19g)', jarHeight: '40 SERV', badge: '★ 400 Bs.' }
     },
     specs: [
       { label: 'SIZE', value: '40', sublabel: 'SERVINGS', icon: 'data_usage' },

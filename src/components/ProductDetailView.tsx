@@ -281,10 +281,10 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                         key={flavor}
                         type="button"
                         onClick={() => setSelectedFlavor(flavor)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] uppercase tracking-wider border transition-all cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] uppercase tracking-wider transition-all cursor-pointer ${
                           isSelected
-                            ? 'border-[#111111] dark:border-[#F5F5F7] text-[#111111] dark:text-[#F5F5F7] bg-[#F8F9FA] dark:bg-[#1A1A20] font-semibold'
-                            : 'border-[#ECEEEF] dark:border-[#2A2A32] text-[#8E939C] dark:text-[#9CA3AF] hover:border-[#D4D7DD] dark:hover:border-[#52525B] hover:text-[#111111] dark:hover:text-[#F5F5F7]'
+                            ? 'liquid-glass-pill text-[#111111] dark:text-[#F5F5F7] font-semibold ring-1 ring-[#111111]/20 dark:ring-white/25'
+                            : 'border border-[#ECEEEF] dark:border-[#2A2A32] text-[#8E939C] dark:text-[#9CA3AF] hover:border-[#D4D7DD] dark:hover:border-[#52525B] hover:text-[#111111] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         <span
@@ -374,10 +374,10 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
         </div>
 
         {/* ================================================================
-            BOTTOM HORIZONTAL THUMBNAIL NAVIGATION BAR
+            BOTTOM HORIZONTAL LIQUID GLASS THUMBNAIL NAVIGATION BAR
             (Left filter icon, center muted thumbs w/ active color, right counter)
            ================================================================ */}
-        <div className="relative z-20 w-full border-t border-[#F3F4F6] dark:border-[#1E1E24] bg-white dark:bg-[#0B0B0D]">
+        <div className="relative z-20 w-full border-t liquid-glass-bar">
           <div className="max-w-[1440px] mx-auto px-5 md:px-10 h-20 flex items-center justify-between gap-4">
             {/* Left: Catalog / Filter button */}
             <button
@@ -393,6 +393,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             {/* Center: Scrollable Product Thumbnails */}
             <div
               ref={thumbStripRef}
+              data-no-swipe-back="true"
               className="relative flex-1 flex items-center justify-start sm:justify-center gap-3 md:gap-4 overflow-x-auto no-scrollbar py-2 px-2"
             >
               {allProducts.map((item) => {
@@ -444,14 +445,14 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
               onClick={() => setInfoModalOpen(false)}
-              className="fixed inset-0 bg-black/35 dark:bg-black/65"
+              className="fixed inset-0 bg-black/30 dark:bg-black/60 backdrop-blur-[4px]"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white dark:bg-[#141418] dark:border dark:border-[#26262E] rounded-[28px] p-7 sm:p-8 shadow-[0_30px_70px_rgba(0,0,0,0.22)] space-y-6 will-change-transform"
+              className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto liquid-glass-sheet border border-white/75 dark:border-white/10 rounded-[28px] p-7 sm:p-8 space-y-6 will-change-transform"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -604,7 +605,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       return (
                         <div
                           key={idx}
-                          className="bg-[#F8F9FA] dark:bg-[#141418] rounded-2xl p-4 flex flex-col justify-between gap-1.5"
+                          className="liquid-glass-surface rounded-2xl p-4 flex flex-col justify-between gap-1.5"
                         >
                           <span className="text-xs font-medium tracking-[0.08em] uppercase text-[#8E939C] dark:text-[#71717A]">
                             {spec.label}
@@ -704,7 +705,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   className="overflow-hidden"
                 >
                   <div className="pb-5">
-                    <div className="bg-[#F8F9FA] dark:bg-[#141418] rounded-2xl p-4 space-y-3 text-xs">
+                    <div className="liquid-glass-surface rounded-2xl p-4 space-y-3 text-xs">
                       <p className="text-xs text-[#525866] dark:text-[#A1A1AA] leading-relaxed">
                         {product.usage.description}
                       </p>

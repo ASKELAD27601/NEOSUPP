@@ -64,7 +64,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-white dark:bg-[#141418] dark:border dark:border-[#26262E] text-[#111111] dark:text-[#F5F5F7] w-full max-w-2xl rounded-[28px] shadow-[0_30px_70px_rgba(0,0,0,0.18)] dark:shadow-[0_30px_70px_rgba(0,0,0,0.65)] overflow-hidden relative z-10"
+            className="liquid-glass-sheet border border-white/75 dark:border-white/10 text-[#111111] dark:text-[#F5F5F7] w-full max-w-2xl rounded-[28px] overflow-hidden relative z-10"
           >
             {/* Search Input Bar */}
             <div className="px-6 py-5 border-b border-[#EFEFEF] dark:border-[#23232A] flex items-center gap-3">

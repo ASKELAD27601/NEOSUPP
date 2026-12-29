@@ -98,7 +98,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   type="button"
                   aria-label="Anterior producto"
                   onClick={() => handleStep(-1)}
-                  className="hidden sm:flex absolute left-4 md:left-7 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full items-center justify-center text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] hover:bg-[#F3F4F6] dark:hover:bg-[#1E1E24] transition-all cursor-pointer"
+                  className="hidden sm:flex absolute left-4 md:left-7 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full liquid-glass-pill items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] hover:scale-105 transition-all cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" strokeWidth={1.6} />
                 </button>
@@ -106,7 +106,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   type="button"
                   aria-label="Siguiente producto"
                   onClick={() => handleStep(1)}
-                  className="hidden sm:flex absolute right-4 md:right-7 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full items-center justify-center text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] hover:bg-[#F3F4F6] dark:hover:bg-[#1E1E24] transition-all cursor-pointer"
+                  className="hidden sm:flex absolute right-4 md:right-7 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full liquid-glass-pill items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] hover:scale-105 transition-all cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" strokeWidth={1.6} />
                 </button>
@@ -206,7 +206,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                           type="button"
                           onClick={() => handleStep(-1)}
                           aria-label="Anterior producto"
-                          className="w-9 h-9 rounded-full bg-[#F8F9FA] dark:bg-[#17171C] border border-[#ECEEEF] dark:border-[#2A2A32] flex items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] hover:border-[#D1D5DB] dark:hover:border-[#4B5563] transition-colors cursor-pointer"
+                          className="w-9 h-9 rounded-full liquid-glass-pill flex items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] hover:scale-105 transition-all cursor-pointer"
                         >
                           <ChevronLeft className="w-4 h-4" strokeWidth={1.8} />
                         </button>
@@ -214,7 +214,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                           type="button"
                           onClick={() => handleStep(1)}
                           aria-label="Siguiente producto"
-                          className="w-9 h-9 rounded-full bg-[#F8F9FA] dark:bg-[#17171C] border border-[#ECEEEF] dark:border-[#2A2A32] flex items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] hover:border-[#D1D5DB] dark:hover:border-[#4B5563] transition-colors cursor-pointer"
+                          className="w-9 h-9 rounded-full liquid-glass-pill flex items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] hover:scale-105 transition-all cursor-pointer"
                         >
                           <ChevronRight className="w-4 h-4" strokeWidth={1.8} />
                         </button>
@@ -232,7 +232,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
       <div className="w-full max-w-[1440px] mx-auto px-5 md:px-10 py-14 md:py-20 space-y-12">
         {/* Clean inline brand filters + view toggle */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-[#EFEFEF] dark:border-[#232329] pb-6">
-          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+          <div data-no-swipe-back="true" className="flex items-center gap-6 overflow-x-auto no-scrollbar">
             {[
               { id: 'all', label: 'Todas' },
               { id: 'DRAGON PHARMA', label: 'Dragon Pharma' },
@@ -284,7 +284,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   {/* Image Stage */}
                   <div
                     onClick={() => onSelectProduct(product.id)}
-                    className="relative aspect-[4/4.3] bg-transparent dark:bg-[#141418] rounded-[24px] flex items-center justify-center p-8 overflow-hidden cursor-pointer transition-colors duration-300 dark:group-hover:bg-[#1A1A20]"
+                    className="relative aspect-[4/4.3] liquid-glass-surface rounded-[24px] flex items-center justify-center p-8 overflow-hidden cursor-pointer transition-all duration-300 group-hover:scale-[1.01]"
                   >
                     {/* Subtle index number */}
                     <span className="absolute top-4 left-5 text-[10px] font-medium text-[#B5B9C0] dark:text-[#52525B] tabular-nums">

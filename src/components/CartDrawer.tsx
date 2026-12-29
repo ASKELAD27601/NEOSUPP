@@ -24,6 +24,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
   const [discountInfo, setDiscountInfo] = useState<{type: 'percent' | 'fixed_per_item', value: number} | null>(null);
+  const touchStartRef = React.useRef<{ startX: number; startY: number } | null>(null);
 
   const primaryCurrency = items[0]?.product.currency || 'Bs.';
   const rawSubtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -85,7 +86,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/30 dark:bg-black/65"
+            className="absolute inset-0 bg-black/25 dark:bg-black/60 backdrop-blur-[4px]"
           />
 
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-6">
@@ -94,7 +95,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="w-screen max-w-md bg-white dark:bg-[#111115] dark:border-l dark:border-[#26262E] text-[#111111] dark:text-[#F5F5F7] flex flex-col justify-between shadow-[-20px_0_60px_rgba(0,0,0,0.12)] dark:shadow-[-20px_0_60px_rgba(0,0,0,0.65)] relative will-change-transform"
+              onTouchStart={(e) => {
+                if (e.touches.length !== 1) return;
+                touchStartRef.current = {
+                  startX: e.touches[0].clientX,
+                  startY: e.touches[0].clientY,
+                };
+              }}
+              onTouchEnd={(e) => {
+                const start = touchStartRef.current;
+                touchStartRef.current = null;
+                if (!start || e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - start.startX;
+                const dy = e.changedTouches[0].clientY - start.startY;
+                if (dx > 65 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                  onClose();
+                }
+              }}
+              className="w-screen max-w-md liquid-glass-sheet border-l border-white/70 dark:border-white/10 text-[#111111] dark:text-[#F5F5F7] flex flex-col justify-between relative will-change-transform"
             >
               {/* Top Bar */}
               <div className="border-b border-[#EFEFEF] dark:border-[#23232A] px-6 py-5 flex items-center justify-between">

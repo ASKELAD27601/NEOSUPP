@@ -33,10 +33,15 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('neosupp-theme');
-          if (saved === 'dark') {
+          var mode = localStorage.getItem('neosupp-theme-mode') || 'system';
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+          if (isDark) {
             document.documentElement.classList.add('dark');
             document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
           }
         } catch (e) {}
       })();

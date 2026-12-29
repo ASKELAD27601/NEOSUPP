@@ -40,7 +40,7 @@ export const ClassTicketsSection: React.FC<ClassTicketsSectionProps> = ({
               Pases de acceso a clases maestras de fuerza, calistenia, movilidad y baile urbano en SDC Studio. Emisión instantánea con QR digital.
             </p>
           </div>
-          <div className="flex items-center gap-3 bg-[#F8F9FA] dark:bg-[#141418] border border-transparent dark:border-[#26262E] rounded-full px-5 py-3 text-xs text-[#111111] dark:text-[#F5F5F7] shrink-0 w-fit">
+          <div className="flex items-center gap-3 liquid-glass-pill rounded-full px-5 py-3 text-xs text-[#111111] dark:text-[#F5F5F7] shrink-0 w-fit">
             <Ticket className="w-4 h-4 text-[#3B82F6]" />
             <span className="font-medium">QR digital instantáneo al confirmar</span>
           </div>
@@ -56,12 +56,12 @@ export const ClassTicketsSection: React.FC<ClassTicketsSectionProps> = ({
               <div
                 key={ticket.id}
                 onClick={() => setSelectedTicketId(ticket.id)}
-                className={`rounded-[26px] p-7 flex flex-col justify-between gap-6 transition-all cursor-pointer border ${
+                className={`rounded-[26px] p-7 flex flex-col justify-between gap-6 transition-all cursor-pointer ${
                   isPopular
-                    ? 'bg-[#111111] dark:bg-[#1A1A22] text-white border-[#111111] dark:border-[#3B82F6]/60 shadow-[0_24px_50px_rgba(17,17,17,0.18)] dark:shadow-[0_24px_50px_rgba(0,0,0,0.5)]'
+                    ? 'liquid-glass-dark-panel text-white ring-1 ring-[#3B82F6]/40'
                     : isSelected
-                    ? 'bg-[#F8F9FA] dark:bg-[#141418] text-[#111111] dark:text-[#F5F5F7] border-[#111111] dark:border-[#F5F5F7]'
-                    : 'bg-[#F8F9FA] dark:bg-[#141418] text-[#111111] dark:text-[#F5F5F7] border-transparent dark:border-[#23232A] hover:border-[#D4D7DD] dark:hover:border-[#3F3F46]'
+                    ? 'liquid-glass-surface text-[#111111] dark:text-[#F5F5F7] ring-1 ring-[#111111] dark:ring-[#F5F5F7]'
+                    : 'liquid-glass-surface text-[#111111] dark:text-[#F5F5F7] hover:-translate-y-0.5'
                 }`}
               >
                 <div className="space-y-4">
@@ -132,7 +132,7 @@ export const ClassTicketsSection: React.FC<ClassTicketsSectionProps> = ({
         {/* Payment methods */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-[#EFEFEF] dark:border-[#232329] pt-12">
           <div className="flex items-center gap-4">
-            <div className="w-11 h-11 rounded-full bg-[#F8F9FA] dark:bg-[#141418] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-full liquid-glass-pill flex items-center justify-center shrink-0">
               <DollarSign className="w-5 h-5 text-[#111111] dark:text-[#F5F5F7]" />
             </div>
             <div>
@@ -142,7 +142,7 @@ export const ClassTicketsSection: React.FC<ClassTicketsSectionProps> = ({
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="w-11 h-11 rounded-full bg-[#F8F9FA] dark:bg-[#141418] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-full liquid-glass-pill flex items-center justify-center shrink-0">
               <CreditCard className="w-5 h-5 text-[#111111] dark:text-[#F5F5F7]" />
             </div>
             <div>
@@ -152,7 +152,7 @@ export const ClassTicketsSection: React.FC<ClassTicketsSectionProps> = ({
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="w-11 h-11 rounded-full bg-[#F8F9FA] dark:bg-[#141418] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-full liquid-glass-pill flex items-center justify-center shrink-0">
               <Ticket className="w-5 h-5 text-[#3B82F6]" />
             </div>
             <div>

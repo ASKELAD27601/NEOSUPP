@@ -16,6 +16,7 @@ interface NavbarProps {
   selectedCategory?: string;
   onSelectCategory?: (category: string) => void;
   isDark: boolean;
+  isSystemTheme?: boolean;
   onToggleTheme: () => void;
 }
 
@@ -44,10 +45,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   selectedCategory = 'all',
   onSelectCategory,
   isDark,
+  isSystemTheme = false,
   onToggleTheme,
 }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showCategories, setShowCategories] = useState(false);
+  const drawerTouchRef = React.useRef<{ startX: number; startY: number } | null>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -70,8 +73,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      {/* Minimal Editorial Header */}
-      <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#0B0B0D]/90 backdrop-blur-md border-b border-transparent dark:border-[#1E1E24]/70 transition-colors duration-200">
+      {/* Minimal Editorial Liquid Glass Header */}
+      <header className="sticky top-0 z-40 liquid-glass-bar border-b transition-colors duration-200">
         <div className="max-w-[1440px] mx-auto px-5 md:px-10 h-16 md:h-20 flex items-center justify-between gap-4">
           {/* Left: Minimal Brand Monogram (opens matte-black drawer) */}
           <div className="flex items-center gap-5 shrink-0">
@@ -169,7 +172,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onToggleTheme}
               aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-              title={isDark ? 'Modo claro' : 'Modo oscuro'}
+              title={
+                isSystemTheme
+                  ? `Automático según sistema (${isDark ? 'oscuro' : 'claro'})`
+                  : isDark
+                  ? 'Modo oscuro (clic para claro)'
+                  : 'Modo claro (clic para oscuro)'
+              }
               className="p-2 text-[#111111] dark:text-[#F5F5F7] hover:text-[#3B82F6] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
             >
               {isDark ? (
@@ -228,13 +237,30 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="fixed inset-0 bg-black/30 dark:bg-black/60"
             />
 
-            {/* Floating matte-black panel matching reference */}
+            {/* Floating Liquid Glass matte-black panel */}
             <motion.aside
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 w-[300px] sm:w-[340px] max-w-[88vw] h-full sm:h-[calc(100vh-48px)] sm:my-6 sm:ml-6 bg-[#111111] dark:bg-[#141418] dark:border dark:border-[#26262E] text-white flex flex-col justify-between p-8 sm:p-10 shadow-[0_30px_60px_rgba(0,0,0,0.28)] dark:shadow-[0_30px_60px_rgba(0,0,0,0.65)] overflow-y-auto no-scrollbar will-change-transform"
+              onTouchStart={(e) => {
+                if (e.touches.length !== 1) return;
+                drawerTouchRef.current = {
+                  startX: e.touches[0].clientX,
+                  startY: e.touches[0].clientY,
+                };
+              }}
+              onTouchEnd={(e) => {
+                const start = drawerTouchRef.current;
+                drawerTouchRef.current = null;
+                if (!start || e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - start.startX;
+                const dy = e.changedTouches[0].clientY - start.startY;
+                if (dx < -65 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                  setDrawerOpen(false);
+                }
+              }}
+              className="relative z-10 w-[300px] sm:w-[340px] max-w-[88vw] h-full sm:h-[calc(100vh-48px)] sm:my-6 sm:ml-6 sm:rounded-[28px] liquid-glass-dark-panel text-white flex flex-col justify-between p-8 sm:p-10 overflow-y-auto no-scrollbar will-change-transform"
             >
               {/* Top: Brand + Close */}
               <div className="flex items-center justify-between">
@@ -399,7 +425,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     ) : (
                       <Moon className="w-4 h-4" strokeWidth={1.8} />
                     )}
-                    <span>{isDark ? 'Modo claro' : 'Modo oscuro'}</span>
+                    <span>
+                      {isDark ? 'Modo oscuro' : 'Modo claro'}
+                      {isSystemTheme ? ' · Sistema' : ''}
+                    </span>
                   </span>
                   <span
                     className={`w-9 h-5 rounded-full p-0.5 transition-colors ${
