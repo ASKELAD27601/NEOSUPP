@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShoppingBag, Search, X, ChevronRight, Moon, Sun } from 'lucide-react';
+import { ShoppingBag, Search, X, ChevronRight, Moon, Sun, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Product } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -18,6 +18,9 @@ interface NavbarProps {
   isDark: boolean;
   isSystemTheme?: boolean;
   onToggleTheme: () => void;
+  onOpenAccount?: () => void;
+  userPhotoURL?: string | null;
+  userDisplayName?: string | null;
 }
 
 const CATEGORIES = [
@@ -47,6 +50,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   isDark,
   isSystemTheme = false,
   onToggleTheme,
+  onOpenAccount,
+  userPhotoURL,
+  userDisplayName,
 }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showCategories, setShowCategories] = useState(false);
@@ -196,6 +202,26 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <Search className="w-[18px] h-[18px]" strokeWidth={1.75} />
             </button>
+
+            {onOpenAccount && (
+              <button
+                type="button"
+                onClick={onOpenAccount}
+                aria-label={userDisplayName ? `Cuenta de ${userDisplayName}` : 'Abrir cuenta'}
+                className="p-1.5 text-[#111111] dark:text-[#F5F5F7] hover:text-[#3B82F6] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+              >
+                {userPhotoURL ? (
+                  <img
+                    src={userPhotoURL}
+                    alt={userDisplayName || 'Cuenta'}
+                    className="w-6 h-6 rounded-full object-cover border border-[#E5E7EB] dark:border-[#3F3F46]"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <User className="w-[18px] h-[18px]" strokeWidth={1.75} />
+                )}
+              </button>
+            )}
 
             <button
               type="button"
@@ -469,6 +495,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span className="tabular-nums">{cartCount}</span>
                   </button>
                 </div>
+
+                {onOpenAccount && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      onOpenAccount();
+                    }}
+                    className="w-full flex items-center gap-3 text-[11px] tracking-[0.2em] uppercase text-white/75 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <User className="w-4 h-4" strokeWidth={1.8} />
+                    <span>{userDisplayName ? 'Mi cuenta' : 'Iniciar sesión'}</span>
+                  </button>
+                )}
 
                 <div className="pt-1">
                   <PWAInstallButton />

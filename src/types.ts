@@ -90,6 +90,11 @@ export interface CartItem {
   price: number;
 }
 
+export interface DiscountInfo {
+  type: 'percent' | 'fixed_per_item' | 'fixed_pack';
+  value: number;
+}
+
 export interface ClassTicket {
   id: string;
   title: string;

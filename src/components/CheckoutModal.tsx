@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { CartItem } from '../types';
+import React, { useEffect, useState } from 'react';
+import { CartItem, DiscountInfo } from '../types';
 import {
   X,
   ShieldCheck,
@@ -9,12 +9,14 @@ import {
   Upload,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useAuth } from '../context/AuthContext';
+import { createOrderRecord } from '../services/firestoreService';
 
 interface CheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
   items: CartItem[];
-  discountInfo: { type: 'percent' | 'fixed_per_item', value: number } | null;
+  discountInfo: DiscountInfo | null;
   promoCode: string;
   onClearCart: () => void;
 }
@@ -27,6 +29,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   promoCode,
   onClearCart,
 }) => {
+  const { user, privateInfo, updatePrivateInfo } = useAuth();
   const [step, setStep] = useState<'form' | 'processing'>('form');
 
   const [formData, setFormData] = useState({
@@ -45,13 +48,38 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     mapsLink: ''
   });
 
+  useEffect(() => {
+    if (!isOpen || !user) return;
+    setFormData((prev) => ({
+      ...prev,
+      name: prev.name || user.displayName || '',
+      email: prev.email || privateInfo?.email || user.email || '',
+      phone: prev.phone || privateInfo?.phone || '',
+      address: prev.address || privateInfo?.address || '',
+      city: prev.city || privateInfo?.city || '',
+      mapsLink: prev.mapsLink || privateInfo?.mapsLink || '',
+    }));
+  }, [isOpen, user, privateInfo]);
+
   const primaryCurrency = items[0]?.product.currency || 'Bs.';
+  const totalQty = items.reduce((sum, item) => sum + item.quantity, 0);
   const rawSubtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const discountAmount = discountInfo 
-    ? (discountInfo.type === 'percent' 
-        ? rawSubtotal * (discountInfo.value / 100) 
-        : items.reduce((sum, item) => sum + ((['sauces', 'accessories'].includes(item.product.category) ? 0 : discountInfo.value) * item.quantity), 0))
+  const rawDiscount = discountInfo
+    ? discountInfo.type === 'fixed_pack'
+      ? totalQty >= 2
+        ? discountInfo.value
+        : 0
+      : discountInfo.type === 'percent'
+      ? rawSubtotal * (discountInfo.value / 100)
+      : items.reduce(
+          (sum, item) =>
+            sum +
+            (['sauces', 'accessories'].includes(item.product.category) ? 0 : discountInfo.value) *
+              item.quantity,
+          0
+        )
     : 0;
+  const discountAmount = primaryCurrency === 'Bs.' ? Math.min(30, rawDiscount) : rawDiscount;
   const shippingCost = rawSubtotal >= 250 || rawSubtotal === 0 ? 0 : primaryCurrency === 'Bs.' ? 20 : 4.99;
   const grandTotal = Math.max(0, rawSubtotal - discountAmount + shippingCost);
 
@@ -62,11 +90,42 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     return `${primaryCurrency}${amount.toFixed(2)}`;
   };
 
-  const handleSubmitOrder = (e: React.FormEvent) => {
+  const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setStep('processing');
 
     const generatedId = `NEO-ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    if (user && user.emailVerified && items.length > 0) {
+      try {
+        await Promise.all([
+          createOrderRecord(user.uid, {
+            orderNumber: generatedId,
+            customerName: formData.name,
+            deliveryMethod: formData.deliveryMethod === 'nacional' ? 'nacional' : 'sucre',
+            deliveryCity: formData.deliveryMethod === 'sucre' ? 'Sucre' : formData.city,
+            paymentMethod: formData.paymentMethod === 'pago_destino' ? 'pago_destino' : 'qr',
+            subtotal: rawSubtotal,
+            discountAmount,
+            shippingCost,
+            total: grandTotal,
+            currency: primaryCurrency,
+            promoCode,
+            items,
+          }),
+          updatePrivateInfo({
+            email: formData.email,
+            phone: formData.phone,
+            address: formData.address,
+            city: formData.deliveryMethod === 'sucre' ? 'Sucre' : formData.city,
+            mapsLink: formData.mapsLink,
+          }),
+        ]);
+      } catch (err) {
+        console.error('Failed to persist order in Firestore:', err);
+      }
+    }
+
     const phone = "59174409120"; 
     
     let message = `*NUEVO PEDIDO - NEOSUPP*\n`;
@@ -95,8 +154,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     items.forEach(item => {
       message += `- ${item.quantity}x ${item.product.name} (${item.size}) - ${item.price * item.quantity} ${item.product.currency}\n`;
     });
-    if (promoCode) {
-      message += `\n*Descuento:* Código [${promoCode.toUpperCase()}] aplicado (-${discountInfo?.type === 'percent' ? discountInfo.value + '%' : discountInfo?.value + ' Bs./item'})\n`;
+    if (promoCode && discountAmount > 0) {
+      message += `\n*Descuento Pack:* Código [${promoCode.toUpperCase()}] aplicado (-${formatPrice(discountAmount)})\n`;
     }
     
     message += `\n*PAGO:*\n`;
@@ -224,6 +283,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         <input
                           type="text"
                           required
+                          maxLength={100}
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                           className="w-full bg-[#F8F9FA] dark:bg-[#0E0E12] border border-[#E5E7EB] dark:border-[#2A2A32] rounded-full px-4 py-2.5 text-[#111111] dark:text-[#F5F5F7] focus:border-[#111111] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#191920] focus:outline-none transition-colors"
@@ -234,6 +294,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         <input
                           type="email"
                           required
+                          maxLength={120}
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                           className="w-full bg-[#F8F9FA] dark:bg-[#0E0E12] border border-[#E5E7EB] dark:border-[#2A2A32] rounded-full px-4 py-2.5 text-[#111111] dark:text-[#F5F5F7] focus:border-[#111111] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#191920] focus:outline-none transition-colors"
@@ -244,6 +305,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         <input
                           type="tel"
                           required
+                          maxLength={30}
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                           className="w-full bg-[#F8F9FA] dark:bg-[#0E0E12] border border-[#E5E7EB] dark:border-[#2A2A32] rounded-full px-4 py-2.5 text-[#111111] dark:text-[#F5F5F7] focus:border-[#111111] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#191920] focus:outline-none transition-colors"
@@ -257,6 +319,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             <input
                               type="text"
                               required
+                              maxLength={200}
                               placeholder="Ej. Calle Junín #123"
                               value={formData.address}
                               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
@@ -269,6 +332,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             </label>
                             <input
                               type="url"
+                              maxLength={400}
                               placeholder="https://maps.google.com/..."
                               value={formData.mapsLink || ''}
                               onChange={(e) => setFormData({ ...formData, mapsLink: e.target.value })}
@@ -283,6 +347,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             <input
                               type="text"
                               required
+                              maxLength={80}
                               placeholder="Ej. La Paz, Cochabamba..."
                               value={formData.city}
                               onChange={(e) => setFormData({ ...formData, city: e.target.value })}
@@ -294,6 +359,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             <input
                               type="text"
                               required
+                              maxLength={200}
                               placeholder="Ej. Terminal de buses"
                               value={formData.address}
                               onChange={(e) => setFormData({ ...formData, address: e.target.value })}

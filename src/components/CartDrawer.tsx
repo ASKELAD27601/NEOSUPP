@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { CartItem } from '../types';
+import React, { useEffect, useState } from 'react';
+import { CartItem, DiscountInfo } from '../types';
 import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Tag, ShoppingBag } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AnimatedNumber } from './AnimatedNumber';
@@ -10,7 +10,9 @@ interface CartDrawerProps {
   items: CartItem[];
   onUpdateQuantity: (index: number, quantity: number) => void;
   onRemoveItem: (index: number) => void;
-  onProceedToCheckout: (appliedDiscount: {type: 'percent' | 'fixed_per_item', value: number} | null, promoCode: string) => void;
+  onProceedToCheckout: (appliedDiscount: DiscountInfo | null, promoCode: string) => void;
+  initialPromoCode?: string;
+  initialDiscount?: DiscountInfo | null;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -20,20 +22,42 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onUpdateQuantity,
   onRemoveItem,
   onProceedToCheckout,
+  initialPromoCode,
+  initialDiscount,
 }) => {
   const [promoCodeInput, setPromoCodeInput] = useState<string>('');
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
-  const [discountInfo, setDiscountInfo] = useState<{type: 'percent' | 'fixed_per_item', value: number} | null>(null);
+  const [discountInfo, setDiscountInfo] = useState<DiscountInfo | null>(null);
   const touchStartRef = React.useRef<{ startX: number; startY: number } | null>(null);
 
+  useEffect(() => {
+    if (initialPromoCode && initialDiscount) {
+      setAppliedPromo(initialPromoCode);
+      setDiscountInfo(initialDiscount);
+      setPromoError(null);
+    }
+  }, [initialPromoCode, initialDiscount]);
+
   const primaryCurrency = items[0]?.product.currency || 'Bs.';
+  const totalQty = items.reduce((sum, item) => sum + item.quantity, 0);
   const rawSubtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const discountAmount = discountInfo 
-    ? (discountInfo.type === 'percent' 
-        ? rawSubtotal * (discountInfo.value / 100) 
-        : items.reduce((sum, item) => sum + ((['sauces', 'accessories'].includes(item.product.category) ? 0 : discountInfo.value) * item.quantity), 0))
+  const rawDiscount = discountInfo
+    ? discountInfo.type === 'fixed_pack'
+      ? totalQty >= 2
+        ? discountInfo.value
+        : 0
+      : discountInfo.type === 'percent'
+      ? rawSubtotal * (discountInfo.value / 100)
+      : items.reduce(
+          (sum, item) =>
+            sum +
+            (['sauces', 'accessories'].includes(item.product.category) ? 0 : discountInfo.value) *
+              item.quantity,
+          0
+        )
     : 0;
+  const discountAmount = primaryCurrency === 'Bs.' ? Math.min(30, rawDiscount) : rawDiscount;
   const shippingCost = rawSubtotal >= 250 || rawSubtotal === 0 ? 0 : primaryCurrency === 'Bs.' ? 20 : 4.99;
   const grandTotal = Math.max(0, rawSubtotal - discountAmount + shippingCost);
 
@@ -50,27 +74,40 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const handleApplyPromo = () => {
     setPromoError(null);
     const code = promoCodeInput.trim().toUpperCase();
-    if (
+    if (totalQty < 2) {
+      setPromoError('Las promos solo aplican en pack (agrega 2 o más unidades).');
+      return;
+    }
+    if (code === 'PACK30') {
+      setAppliedPromo(code);
+      setDiscountInfo({ type: 'fixed_pack', value: 30 });
+      setPromoCodeInput('');
+    } else if (code === 'PACK25') {
+      setAppliedPromo(code);
+      setDiscountInfo({ type: 'fixed_pack', value: 25 });
+      setPromoCodeInput('');
+    } else if (code === 'PACK20') {
+      setAppliedPromo(code);
+      setDiscountInfo({ type: 'fixed_pack', value: 20 });
+      setPromoCodeInput('');
+    } else if (
       code === 'OBSIDIAN' ||
       code === 'OBSIDIAN20' ||
       code === 'NEO20' ||
       code === 'NEONUTRICION' ||
       code === 'NEONUTRICION20' ||
-      code === 'DRAGON20'
+      code === 'DRAGON20' ||
+      code === 'NEO10' ||
+      code === 'NEONUTRICION10' ||
+      code === 'DRAGON10' ||
+      code === 'ELITE10' ||
+      code === 'JESUS10'
     ) {
       setAppliedPromo(code);
-      setDiscountInfo({ type: 'percent', value: 20 });
-      setPromoCodeInput('');
-    } else if (code === 'NEO10' || code === 'NEONUTRICION10' || code === 'DRAGON10' || code === 'ELITE10') {
-      setAppliedPromo(code);
-      setDiscountInfo({ type: 'percent', value: 10 });
-      setPromoCodeInput('');
-    } else if (code === 'JESUS10') {
-      setAppliedPromo(code);
-      setDiscountInfo({ type: 'fixed_per_item', value: 10 });
+      setDiscountInfo({ type: 'fixed_pack', value: 30 });
       setPromoCodeInput('');
     } else {
-      setPromoError('Código inválido. Prueba NEONUTRICION20, NEO20 o JESUS10');
+      setPromoError('Código inválido. Usa PACK30, PACK25 o PACK20 (en packs).');
     }
   };
 
@@ -250,11 +287,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         <div className="flex items-center gap-2">
                           <Tag className="w-3.5 h-3.5 text-[#3B82F6]" />
                           <span>
-                            {appliedPromo} (-
-                            {discountInfo?.type === 'percent'
-                              ? discountInfo.value + '%'
-                              : discountInfo?.value + ' Bs./item'}
-                            )
+                            {appliedPromo}{' '}
+                            {discountAmount > 0
+                              ? `(-${formatAmount(discountAmount)} Bs.)`
+                              : '(agrega 2+ uds)'}
                           </span>
                         </div>
                         <button

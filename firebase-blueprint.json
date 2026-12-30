@@ -1,0 +1,348 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Public-safe basic profile record for an authenticated NEOSUPP customer.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Customer display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(https://.*|)$",
+          "description": "Optional HTTPS avatar URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "User Private Info",
+      "description": "Isolated PII contact and delivery defaults accessible strictly by the owner.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "^$|^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Customer email address."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30,
+          "pattern": "^[0-9+\\-\\s()]*$",
+          "description": "Customer mobile phone number."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Saved delivery address or shipping agency."
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Saved city or department."
+        },
+        "mapsLink": {
+          "type": "string",
+          "maxLength": 400,
+          "pattern": "^(https://.*|)$",
+          "description": "Optional HTTPS Google Maps pin URL."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private info was last updated."
+        }
+      },
+      "required": ["userId", "email", "phone", "address", "city", "mapsLink", "updatedAt"]
+    },
+    "CartItemRecord": {
+      "title": "Cart Item",
+      "description": "Single product line item in an authenticated user's cloud-synced cart.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the cart owner."
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Catalog product identifier."
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Snapshot display name of the product."
+        },
+        "flavor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Selected flavor label."
+        },
+        "size": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Selected size/servings label."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Number of units (1 to 99)."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Unit price in the product currency (0 to 100000)."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["Bs.", "$", "USD"],
+          "description": "Currency symbol."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the cart item was last modified."
+        }
+      },
+      "required": ["userId", "productId", "productName", "flavor", "size", "quantity", "unitPrice", "currency", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "Order",
+      "description": "Order header submitted by an authenticated customer.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^NEO-ORD-[0-9]{6}$",
+          "description": "Human-readable order ticket ID."
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the customer who placed the order."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Recipient name for the order."
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["sucre", "nacional"],
+          "description": "Delivery method selected at checkout."
+        },
+        "deliveryCity": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Destination city or department."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["qr", "pago_destino"],
+          "description": "Payment method selected at checkout."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Order subtotal before discount and shipping."
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "Discount amount applied."
+        },
+        "shippingCost": {
+          "type": "number",
+          "description": "Shipping cost applied."
+        },
+        "total": {
+          "type": "number",
+          "description": "Final order total."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["Bs.", "$", "USD"],
+          "description": "Currency symbol."
+        },
+        "promoCode": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional applied promotional code."
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Total number of line items (1 to 100)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled"],
+          "description": "Order lifecycle status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order was last updated."
+        }
+      },
+      "required": [
+        "orderNumber",
+        "userId",
+        "customerName",
+        "deliveryMethod",
+        "deliveryCity",
+        "paymentMethod",
+        "subtotal",
+        "discountAmount",
+        "shippingCost",
+        "total",
+        "currency",
+        "promoCode",
+        "itemCount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderItemRecord": {
+      "title": "Order Item",
+      "description": "Line item belonging to a parent Order document.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent order document ID."
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the order owner."
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Catalog product identifier."
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Snapshot display name of the product."
+        },
+        "flavor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Ordered flavor label."
+        },
+        "size": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Ordered size label."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Ordered unit count (1 to 99)."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Unit price at time of order."
+        },
+        "lineTotal": {
+          "type": "number",
+          "description": "Computed line total (unitPrice * quantity)."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["Bs.", "$", "USD"],
+          "description": "Currency symbol."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the line item was created."
+        }
+      },
+      "required": [
+        "orderId",
+        "userId",
+        "productId",
+        "productName",
+        "flavor",
+        "size",
+        "quantity",
+        "unitPrice",
+        "lineTotal",
+        "currency",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user's basic profile document (non-PII)."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII contact and delivery defaults owned strictly by {userId}."
+    },
+    "/users/{userId}/cart/{itemId}": {
+      "schema": { "$ref": "#/entities/CartItemRecord" },
+      "description": "Cloud-synced shopping cart line items owned by {userId}."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Submitted order headers strictly scoped to the ordering customer."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItemRecord" },
+      "description": "Immutable line items linked to a parent order owned by the customer."
+    }
+  }
+}

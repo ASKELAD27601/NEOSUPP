@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PRODUCTS, CLASS_TICKETS } from './data/products';
-import { Product, CartItem, ClassTicket } from './types';
+import { Product, CartItem, ClassTicket, DiscountInfo } from './types';
 import { Navbar } from './components/Navbar';
 import { ProductDetailView } from './components/ProductDetailView';
 import { ProductCatalog } from './components/ProductCatalog';
@@ -15,6 +15,14 @@ import { SearchModal } from './components/SearchModal';
 import { Footer } from './components/Footer';
 import { LoadingScreen } from './components/LoadingScreen';
 import { SwipeBackLayer } from './components/SwipeBackLayer';
+import { AccountDrawer } from './components/AccountDrawer';
+import { useAuth } from './context/AuthContext';
+import {
+  clearUserCart,
+  deleteCartItem,
+  loadUserCart,
+  upsertCartItem,
+} from './services/firestoreService';
 
 type ActiveTab = 'shop' | 'tickets' | 'athletes' | 'about' | 'rules';
 
@@ -33,13 +41,28 @@ export default function App() {
   const navStackRef = React.useRef<NavSnapshot[]>([]);
   const [historyDepth, setHistoryDepth] = useState<number>(0);
 
-  // Cart & Modals State
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const { user, authReady } = useAuth();
+
+  // Cart & Modals State (persisted locally for guests, synced to Firestore when signed in)
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('neosupp-cart');
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
-  const [appliedDiscount, setAppliedDiscount] = useState<{type: 'percent' | 'fixed_per_item', value: number} | null>(null);
+  const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
+  const [appliedDiscount, setAppliedDiscount] = useState<DiscountInfo | null>(null);
   const [activePromoCode, setActivePromoCode] = useState<string>('');
+  const syncedUidRef = React.useRef<string | null>(null);
+  const cartItemsRef = React.useRef<CartItem[]>(cartItems);
+  cartItemsRef.current = cartItems;
 
   // Toast Notification
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -101,10 +124,72 @@ export default function App() {
     setThemeMode(nextIsDark === systemPrefersDark ? 'system' : nextIsDark ? 'dark' : 'light');
   }, [isDark, systemPrefersDark]);
 
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
-  };
+  }, []);
+
+  // Persist cart locally for fast reloads & guest sessions
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('neosupp-cart', JSON.stringify(cartItems));
+    } catch {
+      // ignore storage errors
+    }
+  }, [cartItems]);
+
+  // One-time cloud cart load & guest merge when user signs in
+  React.useEffect(() => {
+    if (!authReady) return;
+    if (!user || !user.emailVerified) {
+      syncedUidRef.current = null;
+      return;
+    }
+    if (syncedUidRef.current === user.uid) return;
+    syncedUidRef.current = user.uid;
+
+    let cancelled = false;
+    loadUserCart(user.uid, PRODUCTS)
+      .then((cloudItems) => {
+        if (cancelled) return;
+        const localItems = cartItemsRef.current;
+        if (localItems.length === 0) {
+          setCartItems(cloudItems);
+          return;
+        }
+        const merged = [...cloudItems];
+        const toPush: CartItem[] = [];
+        for (const local of localItems) {
+          const idx = merged.findIndex(
+            (c) =>
+              c.product.id === local.product.id &&
+              c.flavor === local.flavor &&
+              c.size === local.size
+          );
+          if (idx > -1) {
+            const nextQty = Math.min(99, Math.max(merged[idx].quantity, local.quantity));
+            merged[idx] = { ...merged[idx], quantity: nextQty };
+            toPush.push(merged[idx]);
+          } else {
+            merged.push(local);
+            toPush.push(local);
+          }
+        }
+        setCartItems(merged);
+        toPush.forEach((item) => {
+          upsertCartItem(user.uid, item).catch((err) =>
+            console.error('Cart merge sync error:', err)
+          );
+        });
+      })
+      .catch((err) => {
+        console.error('Failed to load cloud cart:', err);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, user]);
 
   // Cart operations
   const handleAddToCart = (product: Product, flavor: string, size: string, quantity: number) => {
@@ -113,27 +198,27 @@ export default function App() {
       return;
     }
     const itemPrice = product.sizePrices?.[size] ?? product.price;
-    setCartItems((prev) => {
-      const existingIndex = prev.findIndex(
-        (item) => item.product.id === product.id && item.flavor === flavor && item.size === size
+    const prevItems = cartItemsRef.current;
+    const existingIndex = prevItems.findIndex(
+      (item) => item.product.id === product.id && item.flavor === flavor && item.size === size
+    );
+    let syncedItem: CartItem;
+    if (existingIndex > -1) {
+      syncedItem = {
+        ...prevItems[existingIndex],
+        quantity: Math.min(99, prevItems[existingIndex].quantity + quantity),
+        price: itemPrice,
+      };
+      setCartItems((prev) => prev.map((it, idx) => (idx === existingIndex ? syncedItem : it)));
+    } else {
+      syncedItem = { product, flavor, size, quantity: Math.min(99, quantity), price: itemPrice };
+      setCartItems((prev) => [...prev, syncedItem]);
+    }
+    if (user && user.emailVerified) {
+      upsertCartItem(user.uid, syncedItem).catch((err) =>
+        console.error('Failed to sync added cart item:', err)
       );
-      if (existingIndex > -1) {
-        const updated = [...prev];
-        updated[existingIndex].quantity += quantity;
-        return updated;
-      } else {
-        return [
-          ...prev,
-          {
-            product,
-            flavor,
-            size,
-            quantity,
-            price: itemPrice,
-          },
-        ];
-      }
-    });
+    }
     showToast(`✓ ${product.name} [${size}] añadido al carro (${itemPrice} ${product.currency}).`);
   };
 
@@ -150,16 +235,27 @@ export default function App() {
     if (quantity <= 0) {
       handleRemoveItem(index);
     } else {
-      setCartItems((prev) => {
-        const updated = [...prev];
-        updated[index].quantity = quantity;
-        return updated;
-      });
+      const clampedQty = Math.min(99, quantity);
+      const target = cartItemsRef.current[index];
+      setCartItems((prev) =>
+        prev.map((it, i) => (i === index ? { ...it, quantity: clampedQty } : it))
+      );
+      if (target && user && user.emailVerified) {
+        upsertCartItem(user.uid, { ...target, quantity: clampedQty }).catch((err) =>
+          console.error('Failed to sync cart quantity:', err)
+        );
+      }
     }
   };
 
   const handleRemoveItem = (index: number) => {
+    const target = cartItemsRef.current[index];
     setCartItems((prev) => prev.filter((_, i) => i !== index));
+    if (target && user && user.emailVerified) {
+      deleteCartItem(user.uid, target.product.id, target.flavor, target.size).catch((err) =>
+        console.error('Failed to delete cloud cart item:', err)
+      );
+    }
     showToast('Artículo eliminado del carro.');
   };
 
@@ -193,7 +289,62 @@ export default function App() {
     setIsCartOpen(true);
   };
 
-  const handleProceedToCheckout = (discount: {type: 'percent' | 'fixed_per_item', value: number} | null, promo: string) => {
+  const handleAddPack = (
+    packItems: { product: Product; flavor: string; size: string }[],
+    discount: DiscountInfo,
+    promoCode: string,
+    packTitle: string
+  ) => {
+    const cappedDiscount: DiscountInfo = {
+      type: 'fixed_pack',
+      value: Math.min(30, Math.max(0, discount.value)),
+    };
+    const nextItems = [...cartItemsRef.current];
+    const touched: CartItem[] = [];
+    for (const entry of packItems) {
+      if (entry.product.soldOut) continue;
+      const itemPrice = entry.product.sizePrices?.[entry.size] ?? entry.product.price;
+      const existingIndex = nextItems.findIndex(
+        (it) =>
+          it.product.id === entry.product.id &&
+          it.flavor === entry.flavor &&
+          it.size === entry.size
+      );
+      if (existingIndex > -1) {
+        const updated: CartItem = {
+          ...nextItems[existingIndex],
+          quantity: Math.min(99, nextItems[existingIndex].quantity + 1),
+          price: itemPrice,
+        };
+        nextItems[existingIndex] = updated;
+        touched.push(updated);
+      } else {
+        const added: CartItem = {
+          product: entry.product,
+          flavor: entry.flavor,
+          size: entry.size,
+          quantity: 1,
+          price: itemPrice,
+        };
+        nextItems.push(added);
+        touched.push(added);
+      }
+    }
+    setCartItems(nextItems);
+    setAppliedDiscount(cappedDiscount);
+    setActivePromoCode(promoCode);
+    if (user && user.emailVerified) {
+      touched.forEach((it) => {
+        upsertCartItem(user.uid, it).catch((err) =>
+          console.error('Failed to sync pack item:', err)
+        );
+      });
+    }
+    showToast(`✓ ${packTitle} añadido con código ${promoCode} (-${cappedDiscount.value} Bs.).`);
+    setIsCartOpen(true);
+  };
+
+  const handleProceedToCheckout = (discount: DiscountInfo | null, promo: string) => {
     setAppliedDiscount(discount);
     setActivePromoCode(promo);
     setIsCartOpen(false);
@@ -376,12 +527,15 @@ export default function App() {
         isDark={isDark}
         isSystemTheme={themeMode === 'system'}
         onToggleTheme={handleToggleTheme}
+        onOpenAccount={() => setIsAccountOpen(true)}
+        userPhotoURL={user?.photoURL}
+        userDisplayName={user?.displayName}
       />
 
       {/* Main Viewport Routing with Gestural Swipe-Back & Fast GPU Transitions */}
       <SwipeBackLayer
         canGoBack={canGoBack}
-        isBlocked={isCartOpen || isCheckoutOpen || isSearchOpen}
+        isBlocked={isCartOpen || isCheckoutOpen || isSearchOpen || isAccountOpen}
         onGoBack={handleGoBack}
       >
         <main className="flex-1">
@@ -500,6 +654,8 @@ export default function App() {
                     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
                   }}
                   onAddToCart={handleAddToCart}
+                  onAddPack={handleAddPack}
+                  onNotify={showToast}
                 />
               </motion.div>
             )}
@@ -532,6 +688,8 @@ export default function App() {
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
         onProceedToCheckout={handleProceedToCheckout}
+        initialPromoCode={activePromoCode}
+        initialDiscount={appliedDiscount}
       />
 
       {/* Checkout & Digital Order Ticket Generator */}
@@ -541,7 +699,23 @@ export default function App() {
         items={cartItems}
         discountInfo={appliedDiscount}
         promoCode={activePromoCode}
-        onClearCart={() => setCartItems([])}
+        onClearCart={() => {
+          setCartItems([]);
+          setAppliedDiscount(null);
+          setActivePromoCode('');
+          if (user && user.emailVerified) {
+            clearUserCart(user.uid).catch((err) =>
+              console.error('Failed to clear cloud cart:', err)
+            );
+          }
+        }}
+      />
+
+      {/* Account & Order History Drawer */}
+      <AccountDrawer
+        isOpen={isAccountOpen}
+        onClose={() => setIsAccountOpen(false)}
+        onNotify={showToast}
       />
 
       {/* Instant Search Popup */}
