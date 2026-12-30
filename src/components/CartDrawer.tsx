@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CartItem } from '../types';
 import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Tag, ShoppingBag } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { AnimatedNumber } from './AnimatedNumber';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -36,12 +37,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const shippingCost = rawSubtotal >= 250 || rawSubtotal === 0 ? 0 : primaryCurrency === 'Bs.' ? 20 : 4.99;
   const grandTotal = Math.max(0, rawSubtotal - discountAmount + shippingCost);
 
-  const formatPrice = (amount: number) => {
+  const formatAmount = (amount: number) => {
     if (primaryCurrency === 'Bs.') {
-      return `${amount % 1 === 0 ? amount : amount.toFixed(2)} Bs.`;
+      return `${amount % 1 === 0 ? amount : amount.toFixed(2)}`;
     }
-    return `${primaryCurrency}${amount.toFixed(2)}`;
+    return amount.toFixed(2);
   };
+
+  const currencyPrefix = primaryCurrency === 'Bs.' ? '' : primaryCurrency;
+  const currencySuffix = primaryCurrency === 'Bs.' ? ' Bs.' : '';
 
   const handleApplyPromo = () => {
     setPromoError(null);
@@ -120,8 +124,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#111111] dark:text-[#F5F5F7]">
                     Tu carrito
                   </span>
-                  <span className="text-xs text-[#8E939C] dark:text-[#9CA3AF] tabular-nums">
-                    ({items.reduce((s, i) => s + i.quantity, 0)})
+                  <span className="text-xs text-[#8E939C] dark:text-[#9CA3AF] tabular-nums inline-flex items-center">
+                    (<AnimatedNumber value={items.reduce((s, i) => s + i.quantity, 0)} />)
                   </span>
                 </div>
                 <button
@@ -199,26 +203,33 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                 <button
                                   onClick={() => onUpdateQuantity(index, item.quantity - 1)}
                                   aria-label="Restar"
-                                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] cursor-pointer px-1"
+                                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] active:scale-90 transition-all cursor-pointer px-1"
                                 >
                                   <Minus className="w-3 h-3" />
                                 </button>
-                                <span className="text-xs font-semibold text-[#111111] dark:text-[#F5F5F7] min-w-[14px] text-center tabular-nums">
-                                  {item.quantity}
+                                <span className="text-xs font-semibold text-[#111111] dark:text-[#F5F5F7] min-w-[16px] flex justify-center tabular-nums">
+                                  <AnimatedNumber value={item.quantity} />
                                 </span>
                                 <button
                                   onClick={() => onUpdateQuantity(index, item.quantity + 1)}
                                   aria-label="Sumar"
-                                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] cursor-pointer px-1"
+                                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111111] dark:hover:text-[#F5F5F7] active:scale-90 transition-all cursor-pointer px-1"
                                 >
                                   <Plus className="w-3 h-3" />
                                 </button>
                               </div>
 
                               <span className="text-sm font-bold text-[#111111] dark:text-[#F5F5F7] tabular-nums">
-                                {item.product.currency === 'Bs.'
-                                  ? `${item.price * item.quantity} Bs.`
-                                  : `${item.product.currency}${(item.price * item.quantity).toFixed(2)}`}
+                                <AnimatedNumber
+                                  value={item.price * item.quantity}
+                                  prefix={item.product.currency === 'Bs.' ? '' : item.product.currency}
+                                  suffix={item.product.currency === 'Bs.' ? ' Bs.' : ''}
+                                  format={(val) =>
+                                    item.product.currency === 'Bs.'
+                                      ? `${val % 1 === 0 ? val : val.toFixed(2)}`
+                                      : val.toFixed(2)
+                                  }
+                                />
                               </span>
                             </div>
                           </div>
@@ -280,19 +291,40 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <div className="flex justify-between">
                       <span>Subtotal</span>
                       <span className="text-[#111111] dark:text-[#F5F5F7] font-medium tabular-nums">
-                        {formatPrice(rawSubtotal)}
+                        <AnimatedNumber
+                          value={rawSubtotal}
+                          prefix={currencyPrefix}
+                          suffix={currencySuffix}
+                          format={formatAmount}
+                        />
                       </span>
                     </div>
                     {discountAmount > 0 && (
                       <div className="flex justify-between text-[#3B82F6] dark:text-[#60A5FA] font-medium">
                         <span>Descuento promo</span>
-                        <span className="tabular-nums">-{formatPrice(discountAmount)}</span>
+                        <span className="tabular-nums">
+                          <AnimatedNumber
+                            value={discountAmount}
+                            prefix={`-${currencyPrefix}`}
+                            suffix={currencySuffix}
+                            format={formatAmount}
+                          />
+                        </span>
                       </div>
                     )}
                     <div className="flex justify-between">
                       <span>Envío express</span>
                       <span className="text-[#111111] dark:text-[#F5F5F7] font-medium tabular-nums">
-                        {shippingCost === 0 ? 'Gratis' : formatPrice(shippingCost)}
+                        {shippingCost === 0 ? (
+                          'Gratis'
+                        ) : (
+                          <AnimatedNumber
+                            value={shippingCost}
+                            prefix={currencyPrefix}
+                            suffix={currencySuffix}
+                            format={formatAmount}
+                          />
+                        )}
                       </span>
                     </div>
                     <div className="flex justify-between items-baseline pt-3 border-t border-[#E5E7EB] dark:border-[#26262E] text-[#111111] dark:text-[#F5F5F7]">
@@ -300,7 +332,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         Total
                       </span>
                       <span className="font-display text-2xl font-bold tabular-nums">
-                        {formatPrice(grandTotal)} {primaryCurrency === 'Bs.' ? 'BOB' : 'USD'}
+                        <AnimatedNumber
+                          value={grandTotal}
+                          prefix={currencyPrefix}
+                          suffix={`${currencySuffix} ${primaryCurrency === 'Bs.' ? 'BOB' : 'USD'}`}
+                          format={formatAmount}
+                        />
                       </span>
                     </div>
                   </div>

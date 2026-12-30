@@ -3,7 +3,7 @@ import { Product } from '../types';
 import {
   ChevronLeft,
   ChevronRight,
-  Plus,
+  Gift,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import TextAnimation from './TextAnimation';
@@ -35,7 +35,6 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   onAddToCart,
 }) => {
   const [selectedBrand, setSelectedBrand] = useState<string>('DRAGON PHARMA');
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [heroIndex, setHeroIndex] = useState<number>(0);
 
   const filteredProducts = products.filter((p) => {
@@ -149,18 +148,20 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                                       SOLD OUT
                                     </span>
                                   )}
-                                  <img
-                                    src={prod.image}
-                                    alt={prod.name}
-                                    draggable={false}
-                                    className={`relative z-10 max-h-full max-w-full object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.03] ${
-                                      prod.soldOut ? 'grayscale opacity-65' : ''
-                                    }`}
-                                  />
+                                  <div className="relative z-10 max-h-full max-w-full flex items-center justify-center editorial-float">
+                                    <img
+                                      src={prod.image}
+                                      alt={prod.name}
+                                      draggable={false}
+                                      className={`max-h-full max-w-full object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.03] ${
+                                        prod.soldOut ? 'grayscale opacity-65' : ''
+                                      }`}
+                                    />
+                                  </div>
                                 </div>
 
                                 {/* Subtle floor contact shadow */}
-                                <div className="w-48 sm:w-64 h-6 rounded-full editorial-floor-oval -mt-4 mb-2" />
+                                <div className="w-48 sm:w-64 h-6 rounded-full editorial-floor-oval editorial-shadow-breathe -mt-4 mb-2" />
 
                                 {/* Brand + Name + Blue Pill "More" button */}
                                 <div className="w-full max-w-[380px] flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 px-1">
@@ -265,9 +266,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
         {/* Minimal Editorial Product Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12">
-            {filteredProducts.map((product, idx) => {
-              const isHovered = hoveredCard === product.id;
-              return (
+            {filteredProducts.map((product, idx) => (
                 <motion.article
                   key={product.id}
                   initial={{ opacity: 0, y: 10 }}
@@ -277,8 +276,6 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                     delay: Math.min(idx * 0.015, 0.12),
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  onMouseEnter={() => setHoveredCard(product.id)}
-                  onMouseLeave={() => setHoveredCard(null)}
                   className="group flex flex-col justify-between bg-transparent"
                 >
                   {/* Image Stage */}
@@ -291,39 +288,25 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       {String(idx + 1).padStart(2, '0')}
                     </span>
 
-                    {/* Sold Out badge overlay OR Floating matte-black + quick add button */}
-                    {product.soldOut ? (
+                    {/* Sold Out badge overlay */}
+                    {product.soldOut && (
                       <span className="absolute top-4 right-4 z-10 bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D] text-[10px] font-bold tracking-[0.16em] uppercase px-3 py-1 rounded-full">
                         SOLD OUT
                       </span>
-                    ) : (
-                      <button
-                        type="button"
-                        aria-label={`Añadir rápido ${product.name}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onAddToCart(
-                            product,
-                            product.flavors?.[0] || 'UNFLAVORED',
-                            product.sizes?.[0] || 'STANDARD',
-                            1
-                          );
-                        }}
-                        className={`absolute top-4 right-4 z-10 w-9 h-9 editorial-black-fab flex items-center justify-center cursor-pointer transition-opacity duration-200 ${
-                          isHovered ? 'opacity-100' : 'opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
-                        }`}
-                      >
-                        <Plus className="w-4 h-4" strokeWidth={2.2} />
-                      </button>
                     )}
 
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className={`max-h-56 w-auto object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:-translate-y-1 ${
-                        product.soldOut ? 'grayscale opacity-55' : ''
-                      }`}
-                    />
+                    <div
+                      className="flex items-center justify-center editorial-float-soft"
+                      style={{ animationDelay: `${(idx % 6) * 0.45}s` }}
+                    >
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className={`max-h-56 w-auto object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:-translate-y-1 ${
+                          product.soldOut ? 'grayscale opacity-55' : ''
+                        }`}
+                      />
+                    </div>
                   </div>
 
                   {/* Minimal Card Meta */}
@@ -346,6 +329,12 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       <p className="text-xs text-[#8E939C] dark:text-[#9CA3AF] line-clamp-1">
                         {product.subtitle}
                       </p>
+                      {product.brand === 'DRAGON PHARMA' && product.category !== 'sauces' && (
+                        <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#3B82F6] dark:text-[#60A5FA] pt-0.5">
+                          <Gift className="w-3 h-3 shrink-0" strokeWidth={2} />
+                          <span>Incluye accesorio gratis</span>
+                        </p>
+                      )}
                     </div>
 
                     {/* Sizes inline preview + Price + Blue Pill More */}
@@ -371,8 +360,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                     </div>
                   </div>
                 </motion.article>
-              );
-            })}
+            ))}
         </div>
       </div>
     </div>

@@ -242,8 +242,7 @@ export const PRODUCTS: Product[] = [
     series: 'ESSENTIALS SERIES',
     category: 'creatine',
     brand: 'DRAGON PHARMA',
-    price: 230,
-    originalPrice: 260,
+    price: 250,
     currency: 'Bs.',
     rating: 5.0,
     reviewsCount: 342,
@@ -261,14 +260,9 @@ export const PRODUCTS: Product[] = [
       '200 SERVICIOS (1 Kg)': '/images/products/creatine-200serv.png'
     },
     sizePrices: {
-      '30 SERVICIOS (150g)': 230,
-      '60 SERVICIOS (300g)': 330,
-      '200 SERVICIOS (1 Kg)': 770
-    },
-    sizeOriginalPrices: {
-      '30 SERVICIOS (150g)': 260,
-      '60 SERVICIOS (300g)': 370,
-      '200 SERVICIOS (1 Kg)': 850
+      '30 SERVICIOS (150g)': 250,
+      '60 SERVICIOS (300g)': 350,
+      '200 SERVICIOS (1 Kg)': 800
     },
     sizeSpecs: {
       '30 SERVICIOS (150g)': {
@@ -276,21 +270,21 @@ export const PRODUCTS: Product[] = [
         netWt: 'NET WT 150 g',
         servingSize: '1 Scoop (5g)',
         jarHeight: 'FRASCO COMPACTO 150G',
-        badge: '⚡ 30 SERV • 230 Bs.'
+        badge: '⚡ 30 SERV • 250 Bs.'
       },
       '60 SERVICIOS (300g)': {
         servings: 60,
         netWt: 'NET WT 300 g',
         servingSize: '1 Scoop (5g)',
         jarHeight: 'FRASCO ESTÁNDAR 300G',
-        badge: '★ 60 SERV • 330 Bs.'
+        badge: '★ 60 SERV • 350 Bs.'
       },
       '200 SERVICIOS (1 Kg)': {
         servings: 200,
         netWt: 'NET WT 2.205 lbs (1 Kg)',
         servingSize: '1 Scoop (5g)',
         jarHeight: 'BOTE MEGA 1 KG (1000G)',
-        badge: '🔥 200 SERV • 770 Bs.'
+        badge: '🔥 200 SERV • 800 Bs.'
       }
     },
     specs: [
@@ -330,8 +324,7 @@ export const PRODUCTS: Product[] = [
     series: 'ESSENTIALS SERIES',
     category: 'creatine-flavored',
     brand: 'DRAGON PHARMA',
-    price: 380,
-    originalPrice: 420,
+    price: 400,
     currency: 'Bs.',
     rating: 5.0,
     reviewsCount: 289,
@@ -383,10 +376,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['45 SERVICIOS (306g)'],
     currentSize: '45 SERVICIOS (306g)',
     sizePrices: {
-      '45 SERVICIOS (306g)': 380
-    },
-    sizeOriginalPrices: {
-      '45 SERVICIOS (306g)': 420
+      '45 SERVICIOS (306g)': 400
     },
     sizeSpecs: {
       '45 SERVICIOS (306g)': {
@@ -394,7 +384,7 @@ export const PRODUCTS: Product[] = [
         netWt: 'NET WT 306 g',
         servingSize: '1 Scoop (6.8g)',
         jarHeight: 'FRASCO SABORIZADO 306G',
-        badge: '★ 45 SERV • 380 Bs.'
+        badge: '★ 45 SERV • 400 Bs.'
       }
     },
     specs: [
@@ -405,7 +395,7 @@ export const PRODUCTS: Product[] = [
     benefits: [
       { id: 'fb1', title: '5G DE CREATINA PURA MICRONIZADA', description: 'Incrementa la fuerza explosiva, potencia muscular y resistencia en entrenamientos de alta intensidad.', highlight: true },
       { id: 'fb2', title: 'SABOR REFRESCANTE GOURMET CERO AZÚCAR', description: 'Formulada con saborizantes premium que se mezclan sin esfuerzo en agua fría sin dejar residuos arenosos.' },
-      { id: 'fb3', title: '45 SERVICIOS COMPLETOS (380 Bs.)', description: 'Rendimiento prolongado para mes y medio de saturación y mantenimiento muscular continuo.' },
+      { id: 'fb3', title: '45 SERVICIOS COMPLETOS (400 Bs.)', description: 'Rendimiento prolongado para mes y medio de saturación y mantenimiento muscular continuo.' },
       { id: 'fb4', title: 'ABSORCIÓN Y RECUPERACIÓN ÓPTIMA', description: 'Acelera la reposición de ATP intracelular y reduce la fatiga muscular post-entrenamiento.' }
     ],
     usage: {
@@ -434,8 +424,7 @@ export const PRODUCTS: Product[] = [
     series: 'ISOLATE SERIES',
     category: 'isolate',
     brand: 'DRAGON PHARMA',
-    price: 630,
-    originalPrice: 700,
+    price: 650,
     currency: 'Bs.',
     rating: 4.9,
     reviewsCount: 384,
@@ -488,12 +477,8 @@ export const PRODUCTS: Product[] = [
     sizes: ['2 LBS (907g)', '5 LBS (2.27 Kg)'],
     currentSize: '2 LBS (907g)',
     sizePrices: {
-      '2 LBS (907g)': 630,
-      '5 LBS (2.27 Kg)': 1170
-    },
-    sizeOriginalPrices: {
-      '2 LBS (907g)': 700,
-      '5 LBS (2.27 Kg)': 1300
+      '2 LBS (907g)': 650,
+      '5 LBS (2.27 Kg)': 1200
     },
     sizeSpecs: {
       '2 LBS (907g)': {
@@ -501,14 +486,14 @@ export const PRODUCTS: Product[] = [
         netWt: 'NET WT 2 LBS (907 g)',
         servingSize: '1 Scoop (~32.4g)',
         jarHeight: 'BOTE 2 LBS (~28 SERV)',
-        badge: '★ 2 LBS • 630 Bs.'
+        badge: '★ 2 LBS • 650 Bs.'
       },
       '5 LBS (2.27 Kg)': {
         servings: 70,
         netWt: 'NET WT 5 LBS (2.27 Kg)',
         servingSize: '1 Scoop (~32.4g)',
         jarHeight: 'BOTE 5 LBS (~70 SERV)',
-        badge: '★ 5 LBS • 1,170 Bs. (MEJOR VALOR)'
+        badge: '★ 5 LBS • 1,200 Bs. (MEJOR VALOR)'
       }
     },
     specs: [
@@ -520,7 +505,7 @@ export const PRODUCTS: Product[] = [
       { id: 'i1', title: 'PUREZA MÁXIMA & DIGESTIÓN INSTANTÁNEA', description: 'Proteína de suero 100% aislada e hidrolizada ultra-filtrada, eliminando casi por completo grasas, carbohidratos y lactosa.' },
       { id: 'i2', title: 'ABSORCIÓN RÁPIDA DE AMINOÁCIDOS', description: 'Diseñada para una absorción celular relámpago, nutriendo las fibras musculares en el periodo anabólico crítico.' },
       { id: 'i3', title: 'SABORES GOURMET DE NIVEL HELADERÍA', description: 'Blueberry Ice Cream, Cookies & Cream, Hot Chocolate y White Chocolate Peanut Butter con disolución perfecta.', highlight: true },
-      { id: 'i4', title: 'PRESENTACIONES 2 LB (630 Bs.) Y 5 LB (1,170 Bs.)', description: 'Elige entre el formato estándar de 2 lb o el formato económico de 5 lb para máximo rendimiento de compra.' }
+      { id: 'i4', title: 'PRESENTACIONES 2 LB (650 Bs.) Y 5 LB (1,200 Bs.)', description: 'Elige entre el formato estándar de 2 lb o el formato económico de 5 lb para máximo rendimiento de compra.' }
     ],
     usage: {
       description: 'Mezclar 1 scoop con 180-240 ml de agua fría o leche vegetal. Consumir inmediatamente después del entrenamiento o en tu ventana de mayor requerimiento proteico.',
@@ -548,8 +533,7 @@ export const PRODUCTS: Product[] = [
     series: 'ESSENTIALS PROTEIN',
     category: 'protein',
     brand: 'DRAGON PHARMA',
-    price: 530,
-    originalPrice: 590,
+    price: 550,
     currency: 'Bs.',
     rating: 4.8,
     reviewsCount: 412,
@@ -574,16 +558,12 @@ export const PRODUCTS: Product[] = [
     sizes: ['2 LBS', '5 LBS'],
     currentSize: '2 LBS',
     sizePrices: {
-      '2 LBS': 530,
-      '5 LBS': 970
-    },
-    sizeOriginalPrices: {
-      '2 LBS': 590,
-      '5 LBS': 1050
+      '2 LBS': 550,
+      '5 LBS': 1000
     },
     sizeSpecs: {
-      '2 LBS': { servings: 25, netWt: 'NET WT 2 LBS', servingSize: '1 Scoop (~36g)', jarHeight: 'BOTE 2 LBS (~25 SERV)', badge: '★ 2 LBS • 530 Bs.' },
-      '5 LBS': { servings: 60, netWt: 'NET WT 5 LBS', servingSize: '1 Scoop (~36g)', jarHeight: 'BOTE 5 LBS (~60 SERV)', badge: '★ 5 LBS • 970 Bs.' }
+      '2 LBS': { servings: 25, netWt: 'NET WT 2 LBS', servingSize: '1 Scoop (~36g)', jarHeight: 'BOTE 2 LBS (~25 SERV)', badge: '★ 2 LBS • 550 Bs.' },
+      '5 LBS': { servings: 60, netWt: 'NET WT 5 LBS', servingSize: '1 Scoop (~36g)', jarHeight: 'BOTE 5 LBS (~60 SERV)', badge: '★ 5 LBS • 1,000 Bs.' }
     },
     specs: [
       { label: 'SIZE', value: '25', sublabel: 'SERVINGS', icon: 'data_usage' },
@@ -621,8 +601,7 @@ export const PRODUCTS: Product[] = [
     series: 'ESSENTIALS PROTEIN',
     category: 'protein',
     brand: 'DRAGON PHARMA',
-    price: 480,
-    originalPrice: 530,
+    price: 500,
     currency: 'Bs.',
     rating: 4.9,
     reviewsCount: 384,
@@ -647,16 +626,12 @@ export const PRODUCTS: Product[] = [
     sizes: ['2 LBS', '5 LBS'],
     currentSize: '2 LBS',
     sizePrices: {
-      '2 LBS': 480,
-      '5 LBS': 920
-    },
-    sizeOriginalPrices: {
-      '2 LBS': 530,
-      '5 LBS': 1020
+      '2 LBS': 500,
+      '5 LBS': 950
     },
     sizeSpecs: {
-      '2 LBS': { servings: 28, netWt: 'NET WT 2 LBS', servingSize: '1 Scoop (~32g)', jarHeight: 'BOTE 2 LBS (~28 SERV)', badge: '★ 2 LBS • 480 Bs.' },
-      '5 LBS': { servings: 65, netWt: 'NET WT 5 LBS', servingSize: '1 Scoop (~32g)', jarHeight: 'BOTE 5 LBS (~65 SERV)', badge: '★ 5 LBS • 920 Bs.' }
+      '2 LBS': { servings: 28, netWt: 'NET WT 2 LBS', servingSize: '1 Scoop (~32g)', jarHeight: 'BOTE 2 LBS (~28 SERV)', badge: '★ 2 LBS • 500 Bs.' },
+      '5 LBS': { servings: 65, netWt: 'NET WT 5 LBS', servingSize: '1 Scoop (~32g)', jarHeight: 'BOTE 5 LBS (~65 SERV)', badge: '★ 5 LBS • 950 Bs.' }
     },
     specs: [
       { label: 'SIZE', value: '28', sublabel: 'SERVINGS', icon: 'data_usage' },
@@ -694,7 +669,7 @@ export const PRODUCTS: Product[] = [
     series: 'PERFORMANCE',
     category: 'pre-workout',
     brand: 'DRAGON PHARMA',
-    price: 410,
+    price: 430,
     currency: 'Bs.',
     rating: 4.9,
     reviewsCount: 520,
@@ -719,10 +694,10 @@ export const PRODUCTS: Product[] = [
     sizes: ['20 SERVINGS'],
     currentSize: '20 SERVINGS',
     sizePrices: {
-      '20 SERVINGS': 410
+      '20 SERVINGS': 430
     },
     sizeSpecs: {
-      '20 SERVINGS': { servings: 20, netWt: '20 SERV', servingSize: '1 Scoop (~24.6g)', jarHeight: '20 SERV', badge: '★ 410 Bs.' }
+      '20 SERVINGS': { servings: 20, netWt: '20 SERV', servingSize: '1 Scoop (~24.6g)', jarHeight: '20 SERV', badge: '★ 430 Bs.' }
     },
     specs: [
       { label: 'SIZE', value: '20', sublabel: 'SERVINGS', icon: 'data_usage' },
@@ -772,7 +747,7 @@ export const PRODUCTS: Product[] = [
     series: 'ESSENTIALS',
     category: 'pre-workout',
     brand: 'DRAGON PHARMA',
-    price: 360,
+    price: 380,
     currency: 'Bs.',
     rating: 4.8,
     reviewsCount: 310,
@@ -797,10 +772,10 @@ export const PRODUCTS: Product[] = [
     sizes: ['30 SERVINGS'],
     currentSize: '30 SERVINGS',
     sizePrices: {
-      '30 SERVINGS': 360
+      '30 SERVINGS': 380
     },
     sizeSpecs: {
-      '30 SERVINGS': { servings: 30, netWt: '30 SERV', servingSize: '1 Scoop (15.1g)', jarHeight: '30 SERV', badge: '★ 360 Bs.' }
+      '30 SERVINGS': { servings: 30, netWt: '30 SERV', servingSize: '1 Scoop (15.1g)', jarHeight: '30 SERV', badge: '★ 380 Bs.' }
     },
     specs: [
       { label: 'SIZE', value: '30', sublabel: 'SERVINGS', icon: 'data_usage' },
@@ -913,7 +888,7 @@ export const PRODUCTS: Product[] = [
     series: 'INFERNO SERIES',
     category: 'pre-workout',
     brand: 'DRAGON PHARMA',
-    price: 380,
+    price: 400,
     currency: 'Bs.',
     rating: 5.0,
     reviewsCount: 125,
@@ -931,10 +906,10 @@ export const PRODUCTS: Product[] = [
     sizes: ['20 SERVINGS'],
     currentSize: '20 SERVINGS',
     sizePrices: {
-      '20 SERVINGS': 380
+      '20 SERVINGS': 400
     },
     sizeSpecs: {
-      '20 SERVINGS': { servings: 20, netWt: '20 SERV', servingSize: '1 Scoop (14.2g)', jarHeight: '20 SERV', badge: '🔥 380 Bs.' }
+      '20 SERVINGS': { servings: 20, netWt: '20 SERV', servingSize: '1 Scoop (14.2g)', jarHeight: '20 SERV', badge: '🔥 400 Bs.' }
     },
     specs: [
       { label: 'SIZE', value: '20', sublabel: 'SERVINGS', icon: 'data_usage' },
@@ -1114,7 +1089,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'HUMAN FIRST',
     category: 'wellness',
-    price: 310,
+    price: 320,
     currency: 'Bs.',
     rating: 5.0,
     reviewsCount: 45,
@@ -1124,7 +1099,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['60 CAPS'],
     currentSize: '60 CAPS',
     sizePrices: {
-      '60 CAPS': 310
+      '60 CAPS': 320
     },
     sizeSpecs: {
       '60 CAPS': { servings: 30, netWt: '60 CAPS', servingSize: '2 Cápsulas', jarHeight: 'BOTE' }
@@ -1152,7 +1127,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'HUMAN FIRST',
     category: 'wellness',
-    price: 310,
+    price: 320,
     currency: 'Bs.',
     rating: 4.9,
     reviewsCount: 38,
@@ -1162,7 +1137,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['120 CAPS'],
     currentSize: '120 CAPS',
     sizePrices: {
-      '120 CAPS': 310
+      '120 CAPS': 320
     },
     sizeSpecs: {
       '120 CAPS': { servings: 30, netWt: '120 CAPS', servingSize: '4 Cápsulas', jarHeight: 'BOTE' }
@@ -1189,7 +1164,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'HUMAN FIRST',
     category: 'wellness',
-    price: 310,
+    price: 320,
     currency: 'Bs.',
     rating: 5.0,
     reviewsCount: 22,
@@ -1199,7 +1174,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['60 CAPS'],
     currentSize: '60 CAPS',
     sizePrices: {
-      '60 CAPS': 310
+      '60 CAPS': 320
     },
     sizeSpecs: {
       '60 CAPS': { servings: 30, netWt: '60 CAPS', servingSize: '2 Cápsulas', jarHeight: 'BOTE' }
@@ -1226,7 +1201,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'HUMAN FIRST',
     category: 'wellness',
-    price: 310,
+    price: 280,
     currency: 'Bs.',
     rating: 4.8,
     reviewsCount: 19,
@@ -1236,7 +1211,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['60 CAPS'],
     currentSize: '60 CAPS',
     sizePrices: {
-      '60 CAPS': 310
+      '60 CAPS': 280
     },
     sizeSpecs: {
       '60 CAPS': { servings: 60, netWt: '60 CAPS', servingSize: '1 Cápsula', jarHeight: 'BOTE' }
@@ -1263,7 +1238,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'HUMAN FIRST',
     category: 'wellness',
-    price: 310,
+    price: 320,
     currency: 'Bs.',
     rating: 4.9,
     reviewsCount: 52,
@@ -1273,7 +1248,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['60 CAPS'],
     currentSize: '60 CAPS',
     sizePrices: {
-      '60 CAPS': 310
+      '60 CAPS': 320
     },
     sizeSpecs: {
       '60 CAPS': { servings: 30, netWt: '60 CAPS', servingSize: '2 Cápsulas', jarHeight: 'BOTE' }
@@ -1300,7 +1275,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'HUMAN FIRST',
     category: 'wellness',
-    price: 310,
+    price: 320,
     currency: 'Bs.',
     rating: 5.0,
     reviewsCount: 41,
@@ -1310,7 +1285,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['60 CAPS'],
     currentSize: '60 CAPS',
     sizePrices: {
-      '60 CAPS': 310
+      '60 CAPS': 320
     },
     sizeSpecs: {
       '60 CAPS': { servings: 60, netWt: '60 CAPS', servingSize: '1 Cápsula', jarHeight: 'BOTE' }
@@ -1338,7 +1313,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'CORE',
     category: 'wellness',
-    price: 310,
+    price: 330,
     currency: 'Bs.',
     rating: 4.9,
     reviewsCount: 34,
@@ -1348,7 +1323,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['60 SERV'],
     currentSize: '60 SERV',
     sizePrices: {
-      '60 SERV': 310
+      '60 SERV': 330
     },
     sizeSpecs: {
       '60 SERV': { servings: 60, netWt: '300G', servingSize: '1 Scoop', jarHeight: 'BOTE' }
@@ -1375,7 +1350,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'CORE',
     category: 'wellness',
-    price: 310,
+    price: 280,
     currency: 'Bs.',
     rating: 5.0,
     reviewsCount: 28,
@@ -1385,7 +1360,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['60 SERV'],
     currentSize: '60 SERV',
     sizePrices: {
-      '60 SERV': 310
+      '60 SERV': 280
     },
     sizeSpecs: {
       '60 SERV': { servings: 60, netWt: '300G', servingSize: '1 Scoop', jarHeight: 'BOTE' }
@@ -1412,7 +1387,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'HARDCORE',
     category: 'burners',
-    price: 360,
+    price: 380,
     currency: 'Bs.',
     rating: 4.9,
     reviewsCount: 112,
@@ -1422,7 +1397,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['90 CAPS'],
     currentSize: '90 CAPS',
     sizePrices: {
-      '90 CAPS': 360
+      '90 CAPS': 380
     },
     sizeSpecs: {
       '90 CAPS': { servings: 90, netWt: '90 CAPS', servingSize: '1 Cápsula', jarHeight: 'BOTE' }
@@ -1449,7 +1424,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'CORE',
     category: 'burners',
-    price: 330,
+    price: 350,
     currency: 'Bs.',
     rating: 4.8,
     reviewsCount: 56,
@@ -1459,7 +1434,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['60 SERV'],
     currentSize: '60 SERV',
     sizePrices: {
-      '60 SERV': 330
+      '60 SERV': 350
     },
     sizeSpecs: {
       '60 SERV': { servings: 60, netWt: 'LIQUID / CAPS', servingSize: '1 Medida', jarHeight: 'BOTE' }
@@ -1488,7 +1463,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'CORE',
     category: 'wellness',
-    price: 360,
+    price: 350,
     currency: 'Bs.',
     rating: 5.0,
     reviewsCount: 89,
@@ -1498,7 +1473,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['30 SERV'],
     currentSize: '30 SERV',
     sizePrices: {
-      '30 SERV': 360
+      '30 SERV': 350
     },
     sizeSpecs: {
       '30 SERV': { servings: 30, netWt: '300G', servingSize: '1 Scoop', jarHeight: 'BOTE' }
@@ -1527,7 +1502,7 @@ export const PRODUCTS: Product[] = [
     brand: 'DRAGON PHARMA',
     series: 'HARDCORE',
     category: 'diuretics',
-    price: 330,
+    price: 350,
     currency: 'Bs.',
     rating: 4.8,
     reviewsCount: 42,
@@ -1537,7 +1512,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['80 CAPS'],
     currentSize: '80 CAPS',
     sizePrices: {
-      '80 CAPS': 330
+      '80 CAPS': 350
     },
     sizeSpecs: {
       '80 CAPS': { servings: 20, netWt: '80 CAPS', servingSize: '4 Cápsulas', jarHeight: 'BOTE' }

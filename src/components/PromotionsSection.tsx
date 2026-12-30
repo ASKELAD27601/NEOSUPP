@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Product } from '../types';
 import { motion } from 'motion/react';
-import { Check, Copy, Plus, Tag, Truck } from 'lucide-react';
+import { Check, Copy, Gift, Tag, Truck } from 'lucide-react';
 import TextAnimation from './TextAnimation';
 
 interface PromotionsSectionProps {
@@ -126,12 +126,14 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
               <span className="absolute top-0 left-0 z-10 bg-[#111111] dark:bg-[#F5F5F7] text-white dark:text-[#0B0B0D] text-[10px] font-bold tracking-[0.18em] uppercase px-3.5 py-1.5 rounded-full">
                 -{calcPercent(featuredPromo.originalPrice, featuredPromo.price)}% OFF
               </span>
-              <img
-                src={featuredPromo.image}
-                alt={featuredPromo.name}
-                onClick={() => onSelectProduct(featuredPromo.id)}
-                className="relative z-10 max-h-64 sm:max-h-72 w-auto object-contain editorial-tub-shadow cursor-pointer transition-transform duration-500 hover:scale-105"
-              />
+              <div className="relative z-10 flex items-center justify-center editorial-float">
+                <img
+                  src={featuredPromo.image}
+                  alt={featuredPromo.name}
+                  onClick={() => onSelectProduct(featuredPromo.id)}
+                  className="max-h-64 sm:max-h-72 w-auto object-contain editorial-tub-shadow cursor-pointer transition-transform duration-500 hover:scale-105"
+                />
+              </div>
             </div>
 
             <div className="lg:col-span-7 space-y-5">
@@ -269,7 +271,8 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
           </div>
         </section>
 
-        {/* Discounted Products Grid */}
+        {/* Discounted Products Grid or Free Accessory Notice */}
+        {discountedProducts.length > 0 ? (
         <section className="space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#EFEFEF] dark:border-[#232329] pb-5">
             <div>
@@ -304,28 +307,16 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
                       -{discountPct}%
                     </span>
 
-                    <button
-                      type="button"
-                      aria-label={`Añadir rápido ${product.name}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onAddToCart(
-                          product,
-                          product.flavors?.[0] || 'UNFLAVORED',
-                          product.sizes?.[0] || 'STANDARD',
-                          1
-                        );
-                      }}
-                      className="absolute top-4 right-4 z-10 w-9 h-9 editorial-black-fab flex items-center justify-center cursor-pointer opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200"
+                    <div
+                      className="flex items-center justify-center editorial-float-soft"
+                      style={{ animationDelay: `${(idx % 6) * 0.45}s` }}
                     >
-                      <Plus className="w-4 h-4" strokeWidth={2.2} />
-                    </button>
-
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="max-h-56 w-auto object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:-translate-y-1"
-                    />
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="max-h-56 w-auto object-contain editorial-tub-shadow transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:-translate-y-1"
+                      />
+                    </div>
                   </div>
 
                   <div className="pt-4 flex flex-col flex-1 justify-between gap-4">
@@ -369,6 +360,29 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({
             })}
           </div>
         </section>
+        ) : (
+        <section className="liquid-glass-surface rounded-[28px] p-7 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] uppercase text-[#3B82F6] dark:text-[#60A5FA]">
+              <Gift className="w-4 h-4" strokeWidth={2} />
+              <span>Beneficio Dragon Pharma</span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#111111] dark:text-[#F5F5F7] tracking-tight">
+              Accesorio gratis incluido
+            </h2>
+            <p className="text-sm text-[#525866] dark:text-[#9CA3AF] leading-relaxed">
+              Todos los suplementos Dragon Pharma incluyen un accesorio de regalo con tu compra y aplican para los cupones activos de arriba.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectProduct(products.find((p) => p.brand === 'DRAGON PHARMA')?.id || products[0].id)}
+            className="editorial-blue-pill px-6 py-3 text-xs font-semibold tracking-wide cursor-pointer shrink-0"
+          >
+            Ver Dragon Pharma
+          </button>
+        </section>
+        )}
       </div>
     </div>
   );

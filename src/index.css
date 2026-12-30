@@ -332,6 +332,51 @@
   background-image: none;
 }
 
+/* Subtle floating motion for product showcase images */
+@keyframes editorial-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(0.5deg);
+  }
+}
+
+@keyframes editorial-float-soft {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes editorial-shadow-breathe {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scaleX(0.92);
+    opacity: 0.62;
+  }
+}
+
+.editorial-float {
+  animation: editorial-float 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.editorial-float-soft {
+  animation: editorial-float-soft 6.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.editorial-shadow-breathe {
+  animation: editorial-shadow-breathe 5.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

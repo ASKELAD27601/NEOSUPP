@@ -9,10 +9,12 @@ import {
   Droplets,
   Clock,
   AlertTriangle,
+  Gift,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Product } from '../types';
 import TextAnimation from './TextAnimation';
+import { AnimatedNumber } from './AnimatedNumber';
 
 interface ProductDetailViewProps {
   product: Product;
@@ -136,23 +138,13 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
         {/* Center Main Grid */}
         <div className="relative z-10 flex-1 max-w-[1440px] w-full mx-auto px-5 md:px-10 py-6 md:py-10 flex items-center">
           <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
-            {/* LEFT / CENTER: Product Tub with Floating Matte-Black + Button & Floor Reflection */}
+            {/* LEFT / CENTER: Product Tub with Floor Reflection */}
             <div className="lg:col-span-7 flex flex-col items-center justify-center relative">
               <div className="relative w-full max-w-[440px] flex flex-col items-center">
-                {/* Floating Circular + Button (opens quick nutrition & specs info) */}
-                <button
-                  type="button"
-                  onClick={() => setInfoModalOpen(true)}
-                  aria-label="Ver información nutricional y detalles"
-                  title="Información nutricional y especificaciones"
-                  className="editorial-black-fab absolute top-4 left-4 sm:top-6 sm:left-6 z-30 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center cursor-pointer"
-                >
-                  <Plus className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.2} />
-                </button>
 
                 {/* Product Showcase Container */}
                 <div
-                  className={`relative z-10 w-full h-[290px] sm:h-[380px] md:h-[440px] flex items-center justify-center ${
+                  className={`relative z-10 w-full h-[290px] sm:h-[380px] md:h-[440px] flex items-center justify-center editorial-float ${
                     product.category === 'combo' && product.secondaryImage && !product.tertiaryImage
                       ? 'gap-2'
                       : ''
@@ -210,7 +202,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 </div>
 
                 {/* Realistic Soft Floor Shadow + Subtle Mirror Reflection */}
-                <div className="w-56 sm:w-72 h-5 rounded-full editorial-floor-oval -mt-3" />
+                <div className="w-56 sm:w-72 h-5 rounded-full editorial-floor-oval editorial-shadow-breathe -mt-3" />
                 <div className="hidden sm:flex justify-center h-14 overflow-hidden -mt-1 w-full pointer-events-none">
                   <img
                     src={activeProductImage}
@@ -300,16 +292,32 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
               {/* Large Clean Price */}
               <div className="pt-2 space-y-2">
-                <div className="flex items-baseline justify-center lg:justify-start gap-3">
+                <div className="flex items-baseline justify-center lg:justify-start gap-3 flex-wrap">
                   <span className="font-display text-4xl sm:text-[42px] font-medium text-[#111111] dark:text-[#F5F5F7] tabular-nums tracking-tight leading-none">
-                    {formatMoney(activePrice)}
+                    <AnimatedNumber
+                      value={activePrice * quantity}
+                      prefix={product.currency === 'Bs.' ? '' : product.currency}
+                      suffix={product.currency === 'Bs.' ? ` ${product.currency}` : ''}
+                    />
                   </span>
                   {activeOriginalPrice && (
                     <span className="text-lg text-[#B5B9C0] dark:text-[#52525B] line-through tabular-nums">
-                      {formatMoney(activeOriginalPrice)}
+                      {formatMoney(activeOriginalPrice * quantity)}
+                    </span>
+                  )}
+                  {quantity > 1 && (
+                    <span className="text-xs text-[#8E939C] dark:text-[#9CA3AF] tabular-nums font-medium">
+                      ({quantity} × {formatMoney(activePrice)})
                     </span>
                   )}
                 </div>
+
+                {product.brand === 'DRAGON PHARMA' && product.category !== 'sauces' && (
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3B82F6] dark:text-[#60A5FA]">
+                    <Gift className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                    <span>Incluye accesorio gratis</span>
+                  </p>
+                )}
 
                 {/* Subtle Quantity Stepper */}
                 <div className="inline-flex items-center gap-4 pt-1 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
@@ -317,18 +325,18 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                     type="button"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     aria-label="Disminuir cantidad"
-                    className="w-7 h-7 rounded-full border border-[#E5E7EB] dark:border-[#2E2E36] flex items-center justify-center hover:border-[#111111] dark:hover:border-[#F5F5F7] hover:text-[#111111] dark:hover:text-[#F5F5F7] transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-full border border-[#E5E7EB] dark:border-[#2E2E36] flex items-center justify-center hover:border-[#111111] dark:hover:border-[#F5F5F7] hover:text-[#111111] dark:hover:text-[#F5F5F7] active:scale-90 transition-all cursor-pointer"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
-                  <span className="w-5 text-center font-semibold text-[#111111] dark:text-[#F5F5F7] tabular-nums">
-                    {quantity}
+                  <span className="min-w-[1.5rem] flex justify-center font-semibold text-[#111111] dark:text-[#F5F5F7] tabular-nums">
+                    <AnimatedNumber value={quantity} />
                   </span>
                   <button
                     type="button"
                     onClick={() => setQuantity(quantity + 1)}
                     aria-label="Aumentar cantidad"
-                    className="w-7 h-7 rounded-full border border-[#E5E7EB] dark:border-[#2E2E36] flex items-center justify-center hover:border-[#111111] dark:hover:border-[#F5F5F7] hover:text-[#111111] dark:hover:text-[#F5F5F7] transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-full border border-[#E5E7EB] dark:border-[#2E2E36] flex items-center justify-center hover:border-[#111111] dark:hover:border-[#F5F5F7] hover:text-[#111111] dark:hover:text-[#F5F5F7] active:scale-90 transition-all cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
